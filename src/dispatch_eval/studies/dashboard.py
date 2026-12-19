@@ -95,22 +95,33 @@ def dashboard_payload(results_dir: Path) -> dict:
     }
 
 
-def build_dashboard(results_dir: Path, output: Path) -> Path:
+def build_dashboard(results_dir: Path, output: Path, *, snapshot: Path | None = None) -> Path:
+    payload = _json_safe(dashboard_payload(results_dir))
+    if snapshot is not None:
+        snapshot.parent.mkdir(parents=True, exist_ok=True)
+        snapshot.write_text(json.dumps(payload, indent=2, allow_nan=False) + "\n")
+    return render_dashboard(payload, output)
+
+
+def render_dashboard(data: dict, output: Path) -> Path:
+    """Render from a published aggregate without raw study data or simulator runs."""
     template = TEMPLATE.read_text()
     if PLACEHOLDER not in template:
         raise ValueError(f"{TEMPLATE} has no {PLACEHOLDER} placeholder")
-    payload = json.dumps(_json_safe(dashboard_payload(results_dir)), allow_nan=False)
+    payload = json.dumps(data, allow_nan=False)
     payload = payload.replace("<", "\\u003c")
     hero = TEMPLATE.with_name("dashboard_manhattan.jpg")
     hero_style = ""
     if hero.is_file():
         encoded = b64encode(hero.read_bytes()).decode("ascii")
         hero_style = f"--hero-image: url(data:image/jpeg;base64,{encoded})"
+    profile_image = b64encode(TEMPLATE.with_name("dashboard_profile.jpg").read_bytes()).decode("ascii")
     page = (
         template.replace("/*__STYLES__*/", TEMPLATE.with_name("dashboard.css").read_text())
         .replace("/*__SCRIPT__*/", TEMPLATE.with_name("dashboard.js").read_text())
         .replace("/*__WALKTHROUGH__*/", TEMPLATE.with_name("dashboard_walkthrough.js").read_text())
         .replace("/*__HERO_STYLE__*/", hero_style)
+        .replace("__PROFILE_IMAGE__", profile_image)
         .replace(PLACEHOLDER, payload)
     )
     output.parent.mkdir(parents=True, exist_ok=True)

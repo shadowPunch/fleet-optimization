@@ -37,8 +37,8 @@ model propagated into the answer.
 browser) and [one-page decision brief](docs/dashboard.pdf). The dashboard
 compares rider wait, service and fleet requirements across scenarios. Expand
 the supporting sections for detailed results, CSV export and validation. It
-runs offline from a single HTML file and includes an interactive street-grid
-walkthrough of all five policies. See the
+runs offline from a single HTML file. The Working section animates two waves
+of riders across all five policies with 2, 5 or 8 cars. See the
 [technical documentation](TECHNICAL_DOCUMENTATION.md) for the full study.
 
 | Supply (cars) | Greedy wait | Best policy | Wait cut vs greedy | Riders served (best vs greedy) |
@@ -97,12 +97,18 @@ uv run pytest -q                    # tests use synthetic data
 uv run dispatch-eval validate       # calibrate + held-out validation (~15 min)
 uv run dispatch-eval eda            # exploratory tables of the real data
 uv run dispatch-eval study --regime tight --workers 8   # one supply regime (hours)
-uv run dispatch-eval report --pdf   # every figure + docs/dashboard.{html,pdf} from results/
+uv run dispatch-eval report --pdf --snapshot configs/dashboard-results.json  # refresh study charts and published data
+uv run dispatch-eval dashboard --pdf   # rebuild the site from published aggregates
 ```
 
 The first command that needs data downloads the January 2024 TLC file once and
 caches the study window under `data/cache/` (no account needed). Scope, splits,
 grids, regimes and budgets are in [`configs/nyc.yaml`](configs/nyc.yaml).
+
+GitHub Actions runs the tests before deploying a push to `main` to Vercel.
+It rebuilds the dashboard and PDF from the checked-in aggregate snapshot.
+Configure the repository's `VERCEL_TOKEN`, `VERCEL_ORG_ID`, and
+`VERCEL_PROJECT_ID` Actions secrets for deployment.
 
 - **Experiment tracking:** every calibration, validation and study run is a
   Weights & Biases run (project `fleet-dispatch-eval`); `DISPATCH_WANDB=0`

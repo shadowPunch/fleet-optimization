@@ -13,19 +13,19 @@
 <a class="skip" href="#fleet-selector">Skip to fleet selection</a>
 <header class="topbar">
   <div class="topbar-inner wrap">
-    <a class="identity" href="#benchmark"><span class="brand-mark" aria-hidden="true"></span>Dispatch Lab</a>
+    <a class="identity" href="#dashboard"><span class="brand-mark" aria-hidden="true"></span>Dispatch Lab</a>
     <nav aria-label="Dashboard sections">
-      <a href="#benchmark">Decision brief</a>
-      <a href="#algorithms">How dispatch works</a>
-      <a href="#validation">Model evidence</a>
+      <a href="#dashboard">Dashboard</a>
+      <a href="#working">Working</a>
+      <a href="#about">About Me</a>
     </nav>
     <button type="button" class="action" id="print-brief">Print brief</button>
   </div>
 </header>
 
 <main class="wrap">
-  <section id="benchmark" aria-labelledby="brief-title">
-    <div class="hero" style="/*__HERO_STYLE__*/">
+  <section id="dashboard" aria-labelledby="brief-title">
+    <div id="benchmark" class="hero" style="/*__HERO_STYLE__*/">
       <div class="hero-copy">
         <p class="eyebrow">NYC ride-hailing simulation · January 2024</p>
         <h1 id="brief-title">Manhattan Fleet Strategy</h1>
@@ -95,113 +95,151 @@
       <span id="error-stat"><strong id="stat-error">–</strong> median wait error on held-out days</span>
       <span id="runs-stat"><strong id="stat-runs">–</strong> bootstrap simulations</span>
     </div>
-  </section>
 
-  <section id="algorithms" class="walkthrough" aria-labelledby="algorithms-title">
-    <div class="walk-heading">
-      <h2 id="algorithms-title">How dispatch works</h2>
-      <p>Five policies on the same illustrative street grid.</p>
-    </div>
-    <div class="walk-policies" id="walk-policies" role="group" aria-label="Algorithm to demonstrate"></div>
-    <div class="walk-layout">
-      <figure class="walk-figure">
-        <canvas id="walk-map" width="700" height="360" role="img" aria-label="Illustrative dispatch map"></canvas>
-        <figcaption class="walk-legend" aria-label="Map legend">
-          <span><i class="walk-car"></i>Idle car</span>
-          <span><i class="walk-rider"></i>Pickup</span>
-          <span><i class="walk-route"></i>Assigned route</span>
-          <span><i class="walk-future"></i>Forecast move</span>
-        </figcaption>
-      </figure>
-      <div class="walk-explanation">
-        <div aria-live="polite" aria-atomic="true">
-          <p class="eyebrow" id="walk-policy"></p>
-          <h3 id="walk-stage"></h3>
-          <p id="walk-detail"></p>
-          <div class="walk-result" id="walk-result" hidden>
-            <span id="walk-result-label"></span>
-            <strong id="walk-result-value"></strong>
+    <div class="appendix">
+      <details id="policy-details" class="disclosure">
+        <summary>Policy results and fleet curve</summary>
+        <div class="disclosure-content">
+          <div class="card-header"><p id="table-context"></p><button type="button" class="action" id="csv">Download CSV <span aria-hidden="true">↓</span></button></div>
+          <div class="table-wrap" tabindex="0" role="region" aria-label="Policy results table">
+            <table>
+              <thead><tr><th scope="col">Policy</th><th scope="col">Mean wait</th><th scope="col">Wait cut</th><th scope="col">Riders served</th><th scope="col">First in draws</th><th scope="col">Extra greedy cars</th></tr></thead>
+              <tbody id="policy-table"></tbody>
+            </table>
+          </div>
+          <p class="table-note" id="uncertainty-note"></p>
+          <figure class="card fleet-curve">
+            <h3>Greedy wait as fleet size grows</h3>
+            <p id="fleet-note"></p>
+            <div class="chart" id="fleet-chart"></div>
+            <figcaption>Greedy’s nominal curve and the selected policy’s bootstrap mean. Fleet equivalents use paired draws.</figcaption>
+          </figure>
+        </div>
+      </details>
+
+      <details id="validation" class="disclosure">
+        <summary>How the results were validated</summary>
+        <div class="disclosure-content">
+          <p id="validation-context"></p>
+          <div class="validation-summary" id="validation-summary"></div>
+          <div class="grid-two">
+            <figure class="card">
+              <div class="card-header">
+                <h3>Observed vs. simulated waits</h3>
+                <div class="segments" id="quantile-metrics" role="group" aria-label="Validation metric">
+                  <button type="button" data-metric="wait" aria-pressed="true">Total wait</button>
+                  <button type="button" data-metric="approach" aria-pressed="false">Approach</button>
+                </div>
+              </div>
+              <div class="legend"><span><i style="--series:var(--blue)"></i>Observed</span><span><i style="--series:var(--orange)"></i>Simulated</span></div>
+              <div class="chart" id="quantile-chart"></div>
+              <figcaption id="quantile-note"></figcaption>
+            </figure>
+            <figure class="card">
+              <h3>Supply calibration</h3>
+              <div class="chart heatmap" id="calibration-chart"></div>
+              <figcaption id="calibration-note"></figcaption>
+            </figure>
           </div>
         </div>
-        <div id="walk-steps" class="walk-steps" role="group" aria-label="Walkthrough step"></div>
-        <button type="button" class="action walk-play" id="walk-play">Play walkthrough</button>
-      </div>
+      </details>
+
+      <details id="trip-data" class="disclosure">
+        <summary>Trip data and study assumptions</summary>
+        <div class="disclosure-content">
+          <p id="trip-context"></p>
+          <div class="grid-two">
+            <figure class="card">
+              <h3>Requests per 15 minutes</h3>
+              <div class="chart" id="demand-chart"></div>
+              <figcaption>Mean and daily range by local request time.</figcaption>
+            </figure>
+            <figure class="card">
+              <h3>Where the wait goes</h3>
+              <div class="legend"><span><i style="--series:var(--blue)"></i>Driver approach</span><span><i style="--series:var(--orange)"></i>Rider boarding</span></div>
+              <div class="chart" id="components-chart"></div>
+              <figcaption>Hourly means split at the recorded on-scene timestamp.</figcaption>
+            </figure>
+          </div>
+          <dl class="method-notes">
+            <dt>Comparison</dt><dd>Mean waits cover riders served. Fluid rebalancing uses expected demand. Lookahead samples near-term demand. Both route idle cars with a zone-level transportation LP.</dd>
+            <dt>Uncertainty</dt><dd>Each draw resamples calibration trips and refits the simulator’s input models. Policies share request streams within each replication. Fleet assumptions, tuning, and policy forecast models stay fixed within each scenario.</dd>
+            <dt>Scope</dt><dd>January 2024 weekday Uber trips that start and end in Manhattan, noon to 6 pm. The shortage scenario is below the calibrated fleet range. Rider patience is assumed.</dd>
+          </dl>
+        </div>
+      </details>
     </div>
   </section>
 
-  <div class="appendix">
-    <details id="policy-details" class="disclosure">
-      <summary>Policy results and fleet curve</summary>
-      <div class="disclosure-content">
-        <div class="card-header"><p id="table-context"></p><button type="button" class="action" id="csv">Download CSV <span aria-hidden="true">↓</span></button></div>
-        <div class="table-wrap" tabindex="0" role="region" aria-label="Policy results table">
-          <table>
-            <thead><tr><th scope="col">Policy</th><th scope="col">Mean wait</th><th scope="col">Wait cut</th><th scope="col">Riders served</th><th scope="col">First in draws</th><th scope="col">Extra greedy cars</th></tr></thead>
-            <tbody id="policy-table"></tbody>
-          </table>
-        </div>
-        <p class="table-note" id="uncertainty-note"></p>
-        <figure class="card fleet-curve">
-          <h3>Greedy wait as fleet size grows</h3>
-          <p id="fleet-note"></p>
-          <div class="chart" id="fleet-chart"></div>
-          <figcaption>Greedy’s nominal curve and the selected policy’s bootstrap mean. Fleet equivalents use paired draws.</figcaption>
-        </figure>
-      </div>
-    </details>
+  <section id="working" class="walkthrough" aria-labelledby="working-title">
+    <div id="algorithms" class="walk-heading">
+      <div><h2 id="working-title">Working</h2><p>Follow two waves of ride requests on the same street grid.</p></div>
+    </div>
 
-    <details id="validation" class="disclosure">
-      <summary>Model validation</summary>
-      <div class="disclosure-content">
-        <p id="validation-context"></p>
-        <div class="validation-summary" id="validation-summary"></div>
-        <div class="grid-two">
-          <figure class="card">
-            <div class="card-header">
-              <h3>Observed vs. simulated waits</h3>
-              <div class="segments" id="quantile-metrics" role="group" aria-label="Validation metric">
-                <button type="button" data-metric="wait" aria-pressed="true">Total wait</button>
-                <button type="button" data-metric="approach" aria-pressed="false">Approach</button>
-              </div>
-            </div>
-            <div class="legend"><span><i style="--series:var(--blue)"></i>Observed</span><span><i style="--series:var(--orange)"></i>Simulated</span></div>
-            <div class="chart" id="quantile-chart"></div>
-            <figcaption id="quantile-note"></figcaption>
-          </figure>
-          <figure class="card">
-            <h3>Supply calibration</h3>
-            <div class="chart heatmap" id="calibration-chart"></div>
-            <figcaption id="calibration-note"></figcaption>
-          </figure>
-        </div>
-      </div>
-    </details>
+    <div id="walk-steps" class="walk-steps" role="group" aria-label="Dispatch loop"></div>
 
-    <details id="trip-data" class="disclosure">
-      <summary>Trip data and study assumptions</summary>
-      <div class="disclosure-content">
-        <p id="trip-context"></p>
-        <div class="grid-two">
-          <figure class="card">
-            <h3>Requests per 15 minutes</h3>
-            <div class="chart" id="demand-chart"></div>
-            <figcaption>Mean and daily range by local request time.</figcaption>
-          </figure>
-          <figure class="card">
-            <h3>Where the wait goes</h3>
-            <div class="legend"><span><i style="--series:var(--blue)"></i>Driver approach</span><span><i style="--series:var(--orange)"></i>Rider boarding</span></div>
-            <div class="chart" id="components-chart"></div>
-            <figcaption>Hourly means split at the recorded on-scene timestamp.</figcaption>
-          </figure>
+    <div class="walk-controls">
+      <div><p class="eyebrow">Dispatch policy</p><div class="walk-policies" id="walk-policies" role="group" aria-label="Dispatch policy"></div></div>
+      <div><p class="eyebrow">Example fleet</p><div class="walk-policies" id="walk-fleets" role="group" aria-label="Example fleet size"></div></div>
+    </div>
+
+    <div class="walk-layout">
+      <figure class="walk-figure">
+        <canvas id="walk-map" width="720" height="365" role="img" aria-label="Illustrative dispatch map"></canvas>
+        <div class="walk-transport">
+          <button type="button" class="action walk-play" id="walk-play">Play</button>
+          <label class="sr-only" for="walk-progress">Walkthrough progress</label>
+          <input id="walk-progress" type="range" min="0" max="1000" value="0">
+          <button type="button" class="action" id="walk-restart">Restart</button>
         </div>
-        <dl class="method-notes">
-          <dt>Comparison</dt><dd>Mean waits cover riders served. Fluid rebalancing uses expected demand. Lookahead samples near-term demand. Both route idle cars with a zone-level transportation LP.</dd>
-          <dt>Uncertainty</dt><dd>Each draw resamples calibration trips and refits the simulator’s input models. Policies share request streams within each replication. Fleet assumptions, tuning, and policy forecast models stay fixed within each scenario.</dd>
-          <dt>Scope</dt><dd>January 2024 weekday Uber trips that start and end in Manhattan, noon to 6 pm. The shortage scenario is below the calibrated fleet range. Rider patience is assumed.</dd>
+        <figcaption class="walk-legend" aria-label="Map legend">
+          <span><i class="walk-car"></i>Car</span>
+          <span><i class="walk-rider"></i>Request</span>
+          <span><i class="walk-route"></i>Pickup route</span>
+          <span><i class="walk-trip"></i>Passenger trip</span>
+          <span><i class="walk-future"></i>Rebalance route</span>
+        </figcaption>
+      </figure>
+      <div class="walk-explanation" aria-live="polite" aria-atomic="true">
+        <p class="eyebrow" id="walk-policy"></p>
+        <h3 id="walk-stage"></h3>
+        <p id="walk-detail"></p>
+        <dl class="walk-metrics">
+          <div><dt>First wave matched</dt><dd id="walk-first"></dd></div>
+          <div><dt>Cars repositioned</dt><dd id="walk-moves"></dd></div>
+          <div><dt>Next round matched</dt><dd id="walk-next"></dd></div>
+          <div><dt>Pickup travel this round</dt><dd id="walk-travel"></dd></div>
         </dl>
+        <p class="walk-footnote">Teaching example. One block equals one minute. The benchmark uses fitted NYC travel times.</p>
       </div>
-    </details>
-  </div>
+    </div>
+
+    <div class="policy-guide" aria-label="How the five policies differ">
+      <article><h3>Greedy</h3><p>Oldest request gets the closest available car.</p></article>
+      <article><h3>Batched Hungarian</h3><p>Matches waiting riders together to minimize total pickup travel.</p></article>
+      <article><h3>Value-aware matching</h3><p>Scores pickup travel and the value of the car’s predicted drop-off.</p></article>
+      <article><h3>Fluid rebalancing</h3><p>Moves idle cars toward zones with high expected demand.</p></article>
+      <article><h3>Lookahead rebalancing</h3><p>Moves idle cars toward a sample of near-term pickups.</p></article>
+    </div>
+  </section>
+
+  <section id="about" class="about" aria-labelledby="about-title">
+    <div class="about-profile">
+      <img src="data:image/jpeg;base64,__PROFILE_IMAGE__" alt="Nrk’s GitHub avatar" width="80" height="80">
+      <div>
+        <h2 id="about-title">About Me</h2>
+        <p class="about-name">Nrk <span>@shadowPunch</span></p>
+        <p>I build simulations and applied systems, from ride-hailing dispatch and robot coordination to computer vision and document processing.</p>
+      </div>
+      <a class="action" href="https://github.com/shadowPunch">GitHub profile <span aria-hidden="true">↗</span></a>
+    </div>
+    <div class="about-projects" aria-label="Selected GitHub projects">
+      <a href="https://github.com/shadowPunch/Monte-Carlo-simulation-of-Nanofilm-Depostion"><strong>Nanofilm growth simulation <span aria-hidden="true">↗</span></strong><p>Monte Carlo modeling of thin-film deposition.</p></a>
+      <a href="https://github.com/shadowPunch/Multi-Robot-Coordination"><strong>Multi-Robot Coordination <span aria-hidden="true">↗</span></strong><p>Robot mapping and conflict-aware path planning.</p></a>
+      <a href="https://github.com/shadowPunch/Warehouse-Automation"><strong>Warehouse Automation <span aria-hidden="true">↗</span></strong><p>Extracts information from bills and receipts using OCR.</p></a>
+      <a href="https://github.com/shadowPunch/Document-Distlllation-on-Edge-compute"><strong>Document Distillation on Edge <span aria-hidden="true">↗</span></strong><p>Local document parsing, structuring and summarization.</p></a>
+    </div>
+  </section>
 </main>
 
 <footer class="footer wrap">

@@ -606,20 +606,15 @@ renderComponents();
 
 const links = [...document.querySelectorAll(".topbar nav a")];
 function updateNav() {
-  const location = window.location.hash || "#benchmark";
+  const location = window.location.hash || "#dashboard";
   const target = byId(location.slice(1));
   const disclosure = target?.closest("details");
   if (disclosure) disclosure.open = true;
-  const section = disclosure ? "#validation" : target?.closest("#algorithms") ? "#algorithms" : "#benchmark";
+  const section = target?.closest("main > section")?.id ?? "dashboard";
   for (const link of links) {
-    if (link.hash === section) link.setAttribute("aria-current", "location");
+    if (link.hash === `#${section}`) link.setAttribute("aria-current", "location");
     else link.removeAttribute("aria-current");
   }
-}
-for (const link of links) {
-  link.addEventListener("click", () => {
-    if (link.hash === "#validation") byId("validation").open = true;
-  });
 }
 window.addEventListener("hashchange", updateNav);
 updateNav();

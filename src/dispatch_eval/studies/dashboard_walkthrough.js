@@ -1,93 +1,139 @@
-function setupDispatchWalkthrough() {
-  // This teaching scenario uses one minute per block. The study uses fitted zone travel times.
-  const cars = {A: [3, 3], B: [6, 3], C: [8, 6], D: [7, 6], E: [8, 5]};
-  const riders = {R1: [4, 3], R2: [2, 3]};
-  const oldestFirst = [["A", "R1"], ["B", "R2"]];
-  const shortestBatch = [["B", "R1"], ["A", "R2"]];
-  const dropoff = [6, 1];
-  const fluidTargets = [["C", [6, 1]], ["D", [5, 2]], ["E", [5, 1]]];
-  const sampledTargets = [["C", [1, 2]], ["D", [2, 1]], ["E", [1, 1]]];
-  const minutes = (from, to) => Math.abs(from[0] - to[0]) + Math.abs(from[1] - to[1]);
-  const waitTotal = pairs => pairs.reduce((sum, [car, rider]) => sum + minutes(cars[car], riders[rider]), 0);
-  const pickupResult = pairs => ["Total pickup travel", `${waitTotal(pairs)} min`];
-  const waiting = {
-    title: "Two pickups are waiting",
-    detail: "R1 arrived first. A and B are nearby, while C, D and E are idle in the south.",
-  };
-  const matching = {
-    title: "Match the waiting riders",
-    detail: "Value-aware matching serves R1 and R2. The other three cars are still idle.",
-    matches: oldestFirst,
-  };
-  const examples = {
-    greedy: [
-      waiting,
-      {
-        title: "Send the nearest car to R1",
-        detail: "R1 arrived first, so it gets car A. A can reach R1 in 1 minute.",
-        matches: oldestFirst.slice(0, 1),
-      },
-      {
-        title: "Match the next request",
-        detail: "Car B is the closest remaining car for R2. Its pickup takes 4 minutes.",
-        matches: oldestFirst,
-        result: pickupResult(oldestFirst),
-      },
-    ],
-    batched: [
-      waiting,
-      {
-        title: "Score both pickups as a batch",
-        detail: "The 4-minute pickup limit leaves cars A and B eligible. The matcher compares all feasible pairings.",
-        candidates: true,
-      },
-      {
-        title: "Minimize total pickup travel",
-        detail: "Send B to R1 and A to R2. A slightly longer first pickup makes the two pickups faster overall.",
-        matches: shortestBatch,
-        result: pickupResult(shortestBatch),
-      },
-    ],
-    value_aware: [
-      waiting,
-      {
-        title: "Account for where each trip ends",
-        detail: "Car B would drop R1 off at 17:00, a minute after A. The later arrival adds 4 minutes of modeled future cost.",
-        candidates: true,
-        destination: "16:59 or 17:00",
-      },
-      {
-        title: "Minimize pickup and future cost",
-        detail: "Send A to R1 for the earlier drop-off. This pairing’s score is 5 minutes versus 7 for pickup-only matching.",
-        matches: oldestFirst,
-        destination: "16:59",
-        result: ["Pickup + future cost", "5 min"],
-      },
-    ],
-    fluid_rebalance: [
-      waiting,
-      matching,
-      {
-        title: "Move idle cars toward expected demand",
-        detail: "Target two cars Uptown and one in Midtown based on current demand shares. A transportation LP picks the lowest-cost moves.",
-        matches: oldestFirst,
-        moves: fluidTargets,
-        result: ["Target split", "2 Uptown · 1 Midtown"],
-      },
-    ],
-    lookahead_rebalance: [
-      waiting,
-      matching,
-      {
-        title: "Stage cars for likely near-term pickups",
-        detail: "One sample of upcoming demand puts all three pickups in the West. A transportation LP routes the idle cars there before those requests arrive.",
-        matches: oldestFirst,
-        moves: sampledTargets,
-        result: ["Sampled demand", "3 pickups in the West"],
-      },
-    ],
-  };
+// A small deterministic teaching scenario, separate from the fitted NYC simulator.
+const demoCars = [
+  [3, 3], [6, 3], [7, 5], [6, 5], [4, 5], [2, 0], [5, 0], [1, 5],
+].map((at, index) => ({id: "ABCDEFGH"[index], at}));
+const demoWaves = [
+  [
+    {id: "R1", at: [4, 3], dest: [6, 1]},
+    {id: "R2", at: [2, 3], dest: [2, 2]},
+    {id: "R3", at: [5, 4], dest: [7, 5]},
+  ],
+  [
+    {id: "R4", at: [2, 1], dest: [5, 2]},
+    {id: "R5", at: [1, 2], dest: [2, 4]},
+    {id: "R6", at: [6, 1], dest: [5, 3]},
+  ],
+];
+const demoDemand = [
+  {at: [6, 1], weight: 0.55}, {at: [5, 2], weight: 0.30}, {at: [2, 1], weight: 0.15},
+];
+const demoSample = [[2, 1], [2, 2], [1, 2]].map(at => ({at, count: 1}));
+const nextWaveMinute = 8;
+const blockDistance = ([x, y], [otherX, otherY]) => Math.abs(x - otherX) + Math.abs(y - otherY);
+const withinUnit = value => Math.min(1, Math.max(0, value));
 
+function roadPosition(from, to, fraction) {
+  const horizontal = Math.abs(to[0] - from[0]);
+  const travelled = blockDistance(from, to) * withinUnit(fraction);
+  return [
+    from[0] + Math.sign(to[0] - from[0]) * Math.min(horizontal, travelled),
+    from[1] + Math.sign(to[1] - from[1]) * Math.max(0, travelled - horizontal),
+  ];
+}
+
+function bestDemoMatching(cars, requests, cost) {
+  // With at most eight cars, exact search over available-car masks is enough
+  // to show the same batch objective without shipping a second LP solver.
+  const cache = new Map();
+  function best(index, used) {
+    if (index === requests.length) return {score: 0, pairs: []};
+    const key = index * (1 << cars.length) + used;
+    if (cache.has(key)) return cache.get(key);
+    const request = requests[index];
+    let winner = best(index + 1, used);
+    cars.forEach((car, j) => {
+      if (used & (1 << j)) return;
+      const price = cost(car, request);
+      if (!Number.isFinite(price)) return;
+      const rest = best(index + 1, used | (1 << j));
+      const matches = rest.pairs.length + 1;
+      const score = rest.score + price;
+      if (matches > winner.pairs.length || (matches === winner.pairs.length && score < winner.score)) {
+        winner = {score, pairs: [{car, request}, ...rest.pairs]};
+      }
+    });
+    cache.set(key, winner);
+    return winner;
+  }
+  return best(0, 0).pairs;
+}
+
+function matchDemoRiders(policy, cars, requests, time) {
+  let pairs;
+  if (policy === "greedy") {
+    const idle = [...cars];
+    pairs = [];
+    for (const request of requests) {
+      if (!idle.length) break;
+      const best = idle.reduce((a, b) => blockDistance(a.at, request.at) <= blockDistance(b.at, request.at) ? a : b);
+      pairs.push({car: best, request});
+      idle.splice(idle.indexOf(best), 1);
+    }
+  } else {
+    pairs = bestDemoMatching(cars, requests, (car, request) => {
+      const pickup = blockDistance(car.at, request.at);
+      if (pickup > 4) return Infinity;
+      const dropAt = time + pickup + blockDistance(request.at, request.dest);
+      // In this example the East drop-off loses nearby demand briefly at 17:00.
+      const future = request.dest[0] >= 6 && request.dest[1] <= 2 && dropAt >= 6 && dropAt < 9 ? 4 : 0;
+      return pickup + (policy === "batched" ? 0 : future);
+    });
+  }
+  return pairs.map(({car, request}) => {
+    const pickup = blockDistance(car.at, request.at);
+    const trip = blockDistance(request.at, request.dest);
+    return {car, request, pickup, trip, release: pickup + 2 + trip};
+  });
+}
+
+function demoTargets(policy, idleCount) {
+  if (policy === "lookahead_rebalance") return demoSample;
+  if (policy !== "fluid_rebalance") return [];
+  const targets = demoDemand.map(zone => {
+    const raw = zone.weight * idleCount;
+    const count = Math.floor(raw);
+    return {at: zone.at, count, remainder: raw - count};
+  });
+  let remaining = idleCount - targets.reduce((total, target) => total + target.count, 0);
+  for (const target of [...targets].sort((a, b) => b.remainder - a.remainder)) {
+    if (remaining-- <= 0) break;
+    target.count++;
+  }
+  return targets.filter(target => target.count > 0);
+}
+
+function buildDispatchDemo(policy, fleetSize) {
+  const cars = demoCars.slice(0, fleetSize);
+  const first = matchDemoRiders(policy, cars, demoWaves[0], 0);
+  const trips = new Map(first.map(pair => [pair.car.id, pair]));
+  const idle = cars.filter(car => !trips.has(car.id));
+  const targets = demoTargets(policy, idle.length);
+  const slots = targets.flatMap(target => Array.from({length: target.count}, () => ({at: target.at})));
+  const moves = bestDemoMatching(idle, slots, (car, target) => blockDistance(car.at, target.at))
+    .map(({car, request}) => ({car, to: request.at, duration: blockDistance(car.at, request.at)}))
+    .filter(move => move.duration > 0);
+  const relocations = new Map(moves.map(move => [move.car.id, move]));
+  const carAt = (car, time) => {
+    const pair = trips.get(car.id);
+    const move = relocations.get(car.id);
+    if (pair) {
+      const {request, pickup, trip, release} = pair;
+      const at = roadPosition(request.at, request.dest, (time - pickup - 2) / Math.max(trip, 1));
+      return {...car, at, state: time < release ? "trip" : "idle"};
+    }
+    if (move) {
+      return {...car, at: roadPosition(car.at, move.to, time / move.duration), state: time < move.duration ? "moving" : "idle"};
+    }
+    return {...car, state: "idle"};
+  };
+  const ready = cars.map(car => carAt(car, nextWaveMinute));
+  const backlog = demoWaves[0].filter(request => !first.some(pair => pair.request === request));
+  const waiting = [...backlog, ...demoWaves[1]];
+  const next = matchDemoRiders(policy, ready.filter(car => car.state === "idle"), waiting, nextWaveMinute);
+  return {cars, first, idle, targets, moves, ready, waiting, next, carAt};
+}
+
+function setupDispatchWalkthrough() {
   const map = byId("walk-map");
   const ctx = map.getContext("2d");
   if (!ctx) return;
@@ -96,90 +142,98 @@ function setupDispatchWalkthrough() {
   map.height = height * 2;
   ctx.scale(2, 2);
 
-  const ink = {street: "#314257", grid: "#203147", text: "#94a8c1", car: "#a7c2fc", rider: "#ffb667", forecast: "#75ddbd"};
-  const place = ([column, row]) => [47 + column * 75, 39 + row * 45];
+  const steps = [
+    {title: "Requests arrive", note: "Queue riders", ms: 1400},
+    {title: "Match pickups", note: "Assign available cars", ms: 3000},
+    {title: "Stage idle cars", note: "Move toward forecast demand", ms: 3000},
+    {title: "Next wave", note: "Match again", ms: 3000},
+  ];
+  const starts = steps.map((_, i) => steps.slice(0, i).reduce((total, step) => total + step.ms, 0));
+  const duration = starts.at(-1) + steps.at(-1).ms;
+  const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+  const colors = {street: "#3e526b", car: "#a7c2fc", request: "#ffb667", trip: "#c2b3ff", moving: "#75ddbd", grid: "#203147", text: "#c0cee1"};
+  const point = ([column, row]) => [48 + column * 76, 43 + row * 45];
+  const playButton = byId("walk-play");
+  const slider = byId("walk-progress");
+  const stepButtons = [];
+  let policy = "lookahead_rebalance", fleet = 5, time = 0, stage = -1, animation = null;
+  let demo = buildDispatchDemo(policy, fleet);
 
-  function path(points, color, thickness, pattern = []) {
+  function linePath(points, color, width, dashed = false) {
     ctx.strokeStyle = color;
-    ctx.lineWidth = thickness;
-    ctx.setLineDash(pattern);
+    ctx.lineWidth = width;
+    ctx.setLineDash(dashed ? [5, 5] : []);
     ctx.lineJoin = "round";
     ctx.lineCap = "round";
     ctx.beginPath();
-    points.forEach(([x, y], i) => i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y));
+    for (const [i, [x, y]] of points.entries()) {
+      if (i === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
     ctx.stroke();
     ctx.setLineDash([]);
   }
 
-  function textAt(message, x, y, color, size = 13, align = "left") {
+  function mapText(message, x, y, color = colors.text, size = 13, align = "left") {
     ctx.fillStyle = color;
-    ctx.font = `600 ${size}px system-ui, sans-serif`;
+    ctx.font = `650 ${size}px system-ui, sans-serif`;
     ctx.textAlign = align;
     ctx.textBaseline = "middle";
     ctx.fillText(message, x, y);
   }
 
-  function streets() {
+  function drawGrid(label) {
     ctx.fillStyle = "#111b2b";
     ctx.fillRect(0, 0, width, height);
     for (let column = 0; column <= 8; column++) {
-      const [x] = place([column, 0]);
-      path([[x, 29], [x, 327]], column % 2 === 0 ? ink.street : ink.grid, 1);
+      const [x] = point([column, 0]);
+      linePath([[x, 33], [x, 328]], column % 2 ? colors.grid : colors.street, 1);
     }
     for (let row = 0; row <= 6; row++) {
-      const [, y] = place([0, row]);
-      path([[35, y], [666, y]], row % 2 === 0 ? ink.street : ink.grid, 1);
+      const [, y] = point([0, row]);
+      linePath([[39, y], [672, y]], row % 2 ? colors.grid : colors.street, 1);
     }
-    for (let column = 0; column < 8; column++) {
-      for (let row = 0; row < 6; row++) {
-        const [x, y] = place([column, row]);
-        ctx.fillStyle = (column + row) % 3 === 0 ? "#1a2a3d" : "#172538";
-        ctx.fillRect(x + 6, y + 6, 63, 33);
-        ctx.fillStyle = "#203147";
-        ctx.fillRect(x + 12, y + 12, 15, 20);
-        ctx.fillRect(x + 31, y + 12, 29, 20);
+    for (let row = 0; row < 6; row++) {
+      for (let column = 0; column < 8; column++) {
+        const [x, y] = point([column, row]);
+        ctx.fillStyle = (column + row) % 3 ? "#172538" : "#1a2a3d";
+        ctx.fillRect(x + 7, y + 7, 62, 31);
+        ctx.fillStyle = "#21324a";
+        ctx.fillRect(x + 13, y + 13, 14, 19);
+        ctx.fillRect(x + 33, y + 13, 29, 19);
       }
     }
-    textAt("WEST", 37, 18, ink.text);
-    textAt("UPTOWN", 460, 18, ink.text);
-    textAt("16:54", 665, 18, "#d2deec", 13, "right");
-    textAt("MIDTOWN", 665, 123, ink.text, 12, "right");
-    textAt("SOUTH", 665, 341, ink.text, 12, "right");
+    mapText("WEST", 39, 20);
+    mapText("UPTOWN", 459, 20);
+    mapText("MIDTOWN", 674, 126, colors.text, 12, "right");
+    mapText("SOUTH", 674, 343, colors.text, 12, "right");
+    mapText(label, 674, 20, colors.text, 12, "right");
   }
 
-  function arrow(start, end, color) {
-    const angle = Math.atan2(end[1] - start[1], end[0] - start[0]);
-    const x = start[0] + 0.68 * (end[0] - start[0]);
-    const y = start[1] + 0.68 * (end[1] - start[1]);
+  function route(from, to, color, dashed = false, offset = 0) {
+    if (blockDistance(from, to) === 0) return;
+    const [x, y] = point(from), [tx, ty] = point(to);
+    const bend = point([to[0], from[1]]);
+    // Offset coincident routes a few pixels while the moving car stays on the road.
+    linePath([[x, y], [x, y + offset], [bend[0], bend[1] + offset], [tx, ty]], color, 2.5, dashed);
+  }
+
+  function vehicle(car, state = "idle", offset = 0) {
+    const [x, y] = point(car.at);
+    const color = colors[state] ?? colors.car;
     ctx.fillStyle = color;
+    ctx.strokeStyle = "#111b2b";
+    ctx.lineWidth = 1.5;
     ctx.beginPath();
-    ctx.moveTo(x, y);
-    for (const side of [-1, 1]) {
-      ctx.lineTo(x - 10 * Math.cos(angle + side * 0.47), y - 10 * Math.sin(angle + side * 0.47));
-    }
-    ctx.closePath();
+    ctx.roundRect(x - 13, y - 9 + offset, 26, 18, 4);
     ctx.fill();
+    ctx.stroke();
+    mapText(car.id, x, y + offset, "#18263b", 12, "center");
   }
 
-  function route(from, to, lift, color, pattern = []) {
-    const [x, y] = place(from), [endX, endY] = place(to);
-    const bend = y + lift;
-    path([[x, y], [x, bend], [endX, bend], [endX, endY]], color, 2.5, pattern);
-    arrow([x, bend], [endX, bend], color);
-  }
-
-  function carMarker(id, position) {
-    const [x, y] = place(position);
-    ctx.fillStyle = ink.car;
-    ctx.beginPath();
-    ctx.roundRect(x - 13, y - 10, 26, 20, 4);
-    ctx.fill();
-    textAt(id, x, y, "#17243a", 13, "center");
-  }
-
-  function riderMarker(id, position) {
-    const [x, y] = place(position);
-    ctx.fillStyle = ink.rider;
+  function requestMarker(request, served) {
+    const [x, y] = point(request.at);
+    ctx.fillStyle = served ? "#775034" : colors.request;
     ctx.beginPath();
     ctx.moveTo(x, y - 13);
     ctx.lineTo(x + 15, y);
@@ -187,110 +241,165 @@ function setupDispatchWalkthrough() {
     ctx.lineTo(x - 15, y);
     ctx.closePath();
     ctx.fill();
-    textAt(id, x, y, "#2d1e16", 10, "center");
+    mapText(request.id, x, y - 19, colors.request, 12, "center");
   }
 
-  function destinationMarker(position, caption, color) {
-    const [x, y] = place(position);
-    ctx.fillStyle = "#142133";
-    ctx.strokeStyle = color;
+  function forecastMarker(target) {
+    const [x, y] = point(target.at);
+    ctx.fillStyle = "#14283a";
+    ctx.strokeStyle = colors.moving;
     ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.arc(x, y, 8, 0, Math.PI * 2);
+    ctx.arc(x, y, 10, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
-    if (caption) textAt(caption, x + 13, y, color, 12);
+    mapText(String(target.count), x, y, colors.moving, 12, "center");
   }
 
-  function drawScene(frame) {
-    streets();
-    if (frame.candidates) {
-      for (const [index, [car, rider]] of [...oldestFirst, ...shortestBatch].entries()) {
-        route(cars[car], riders[rider], [-17, 19, -27, 30][index], "#7e8fa7", [3, 5]);
-      }
+  function drawPickups(cars, requests, assignments, progress) {
+    const matched = new Map();
+    const served = new Set();
+    assignments.forEach(({car, request}, i) => {
+      const delay = policy === "greedy" ? i * 0.09 : 0;
+      const travel = withinUnit((progress - delay) / (0.97 - delay));
+      route(car.at, request.at, colors.request, false, i % 2 ? 5 : -5);
+      matched.set(car.id, {...car, at: roadPosition(car.at, request.at, travel)});
+      if (travel >= 1) served.add(request.id);
+    });
+    for (const request of requests) requestMarker(request, served.has(request.id));
+    for (const car of cars) {
+      const moving = matched.get(car.id);
+      vehicle(moving ?? car, moving ? "idle" : car.state, moving && progress >= 0.97 ? 16 : 0);
     }
-    if (frame.destination) {
-      route(riders.R1, dropoff, -53, "#bcb1f2", [4, 4]);
-      destinationMarker(dropoff, frame.destination, "#d5c9ff");
-    }
-    for (const [index, [car, rider]] of (frame.matches ?? []).entries()) {
-      route(cars[car], riders[rider], index === 0 ? -17 : 19, ink.rider);
-    }
-    for (const [index, [car, target]] of (frame.moves ?? []).entries()) {
-      route(cars[car], target, -21 - index * 12, ink.forecast, [5, 5]);
-      destinationMarker(target, car, ink.forecast);
-    }
-    for (const [id, position] of Object.entries(cars)) carMarker(id, position);
-    for (const [id, position] of Object.entries(riders)) riderMarker(id, position);
   }
 
-  let policy = "lookahead_rebalance";
-  let step = 2;
-  let timer = null;
-  const stepLabels = ["Setup", "Evaluate", "Decision"];
-  const policyButtons = byId("walk-policies");
-  const stepButtons = byId("walk-steps");
-  const playButton = byId("walk-play");
+  function drawStaging(progress) {
+    const minute = nextWaveMinute * progress;
+    for (const pair of demo.first) route(pair.request.at, pair.request.dest, colors.trip, false, 5);
+    for (const move of demo.moves) route(move.car.at, move.to, colors.moving, true, -4);
+    for (const target of demo.targets) forecastMarker(target);
+    for (const request of demoWaves[0]) {
+      if (!demo.first.some(pair => pair.request === request)) requestMarker(request, false);
+    }
+    for (const car of demo.cars) {
+      const current = demo.carAt(car, minute);
+      vehicle(current, current.state);
+    }
+  }
+
+  function showStage(index) {
+    const setup = `Three requests arrive. ${fleet} cars are idle. The labels R1 through R3 show the order the requests arrived.`;
+    const match = {
+      greedy: "Each request takes the closest remaining car, oldest request first.",
+      batched: "Hungarian matching considers the full batch and chooses the feasible pairing with the shortest total pickup travel.",
+      value_aware: "The batch score adds the future value of each drop-off. In this example, a car arriving in the East after 17:00 may face a temporary demand gap.",
+      fluid_rebalance: "Value-aware matching serves the current requests. The fluid policy will then use demand shares to allocate spare cars.",
+      lookahead_rebalance: "Value-aware matching serves the current requests. Lookahead will then sample where the next pickups may occur.",
+    };
+    const reposition = {
+      fluid_rebalance: "The mint circles show target car counts based on expected demand. A transportation LP assigns the spare cars to those targets.",
+      lookahead_rebalance: "The mint circles show three sampled pickups in the West. A transportation LP assigns spare cars to the sampled locations.",
+    };
+    const staging = !reposition[policy] ? "Idle cars stay in their current blocks as assigned cars complete their trips."
+      : demo.idle.length ? reposition[policy] : "Every available car is assigned to a rider. Rebalancing needs idle cars.";
+    const available = demo.ready.filter(car => car.state === "idle").length;
+    const next = `Three new requests join the queue. ${available} of ${fleet} cars are ready to take a request. Trips and moves in progress keep other cars busy.`;
+    const passages = [setup, match[policy], staging, next];
+    setText("walk-policy", policyName(policy));
+    setText("walk-stage", steps[index].title);
+    setText("walk-detail", passages[index]);
+    setText("walk-first", index < 1 ? "—" : `${demo.first.length} / ${demoWaves[0].length}`);
+    setText("walk-moves", index < 2 ? "—" : String(demo.moves.length));
+    setText("walk-next", index < 3 ? "—" : `${demo.next.length} / ${demo.waiting.length}`);
+    const pickups = index === 3 ? demo.next : demo.first;
+    setText("walk-travel", index === 0 ? "—" : `${pickups.reduce((sum, pair) => sum + pair.pickup, 0)} min`);
+    map.setAttribute("aria-label", `${steps[index].title} on the example street grid. ${passages[index]}`);
+    stepButtons.forEach((button, i) => button.setAttribute("aria-pressed", String(i === index)));
+  }
 
   function render() {
-    const frame = examples[policy][step];
-    drawScene(frame);
-    setText("walk-policy", policyName(policy));
-    setText("walk-stage", frame.title);
-    setText("walk-detail", frame.detail);
-    byId("walk-result").hidden = !frame.result;
-    setText("walk-result-label", frame.result?.[0] ?? "");
-    setText("walk-result-value", frame.result?.[1] ?? "");
-    const pickups = frame.matches?.map(([car, rider]) => `${car} to ${rider}`).join(", ");
-    map.setAttribute("aria-label", pickups ? `Illustrative dispatch map. Pickups ${pickups}. ${frame.detail}` : frame.detail);
-    for (const button of policyButtons.children) {
-      button.setAttribute("aria-pressed", String(button.dataset.policy === policy));
+    const index = starts.findLastIndex(start => time >= start);
+    const progress = withinUnit((time - starts[index]) / steps[index].ms);
+    if (index !== stage) {
+      stage = index;
+      showStage(stage);
     }
-    for (const button of stepButtons.children) {
-      button.setAttribute("aria-pressed", String(Number(button.dataset.step) === step));
-    }
-    setText("walk-play", timer !== null ? "Pause" : step === 2 ? "Replay walkthrough" : "Play walkthrough");
+    stepButtons[stage].style.setProperty("--phase-progress", `${progress * 100}%`);
+    slider.value = Math.round(1000 * time / duration);
+    slider.setAttribute("aria-valuetext", steps[stage].title);
+    const motion = reducedMotion.matches ? 1 : progress;
+    drawGrid(index === 3 ? "17:02 · NEXT ROUND" : "16:54 · FIRST ROUND");
+    if (index === 0) drawPickups(demo.cars, demoWaves[0], [], 0);
+    if (index === 1) drawPickups(demo.cars, demoWaves[0], demo.first, motion);
+    if (index === 2) drawStaging(motion);
+    if (index === 3) drawPickups(demo.ready, demo.waiting, demo.next, motion);
   }
 
-  function stop() {
-    clearInterval(timer);
-    timer = null;
+  function pause() {
+    if (animation !== null) cancelAnimationFrame(animation);
+    animation = null;
+    setText("walk-play", time >= duration ? "Replay" : "Play");
   }
 
-  for (const id of Object.keys(examples)) {
-    const button = html("button", {type: "button", textContent: policyName(id)});
-    button.dataset.policy = id;
-    button.addEventListener("click", () => {
-      stop();
-      policy = id;
-      step = 2;
+  function play() {
+    if (time >= duration) time = 0;
+    const origin = performance.now() - time;
+    setText("walk-play", "Pause");
+    function tick(now) {
+      time = Math.min(duration, Math.max(0, now - origin));
       render();
-    });
-    policyButtons.append(button);
+      if (time < duration) animation = requestAnimationFrame(tick);
+      else pause();
+    }
+    animation = requestAnimationFrame(tick);
   }
-  stepLabels.forEach((name, index) => {
-    const button = html("button", {type: "button", textContent: name});
-    button.dataset.step = index;
+
+  function chooseScene() {
+    pause();
+    demo = buildDispatchDemo(policy, fleet);
+    time = 0;
+    stage = -1;
+    setText("walk-play", "Play");
+    render();
+  }
+
+  function setupOptions(id, options, selected, select) {
+    const host = byId(id);
+    for (const [value, title] of options) {
+      const button = html("button", {type: "button", textContent: title});
+      button.value = value;
+      button.setAttribute("aria-pressed", String(value === selected));
+      button.addEventListener("click", () => {
+        select(value);
+        for (const option of host.children) option.setAttribute("aria-pressed", String(option === button));
+        chooseScene();
+      });
+      host.append(button);
+    }
+  }
+
+  setupOptions("walk-policies", Object.keys(policies).map(id => [id, policyName(id)]), policy, value => { policy = value; });
+  setupOptions("walk-fleets", [2, 5, 8].map(size => [size, `${size} cars`]), fleet, value => { fleet = value; });
+  steps.forEach((step, i) => {
+    const button = html("button", {type: "button"});
+    button.append(html("strong", {textContent: step.title}), html("small", {textContent: step.note}));
     button.addEventListener("click", () => {
-      stop();
-      step = index;
+      pause();
+      time = starts[i];
       render();
+      setText("walk-play", "Play");
     });
-    stepButtons.append(button);
+    stepButtons.push(button);
+    byId("walk-steps").append(button);
   });
-  playButton.addEventListener("click", () => {
-    if (timer !== null) stop();
-    else {
-      if (step === 2) step = 0;
-      timer = setInterval(() => {
-        step++;
-        if (step === 2) stop();
-        render();
-      }, 2500);
-    }
+  slider.addEventListener("input", () => {
+    time = duration * Number(slider.value) / 1000;
+    pause();
     render();
   });
+  playButton.addEventListener("click", () => animation === null ? play() : pause());
+  byId("walk-restart").addEventListener("click", chooseScene);
   render();
 }
 
-setupDispatchWalkthrough();
+if (typeof document !== "undefined") setupDispatchWalkthrough();

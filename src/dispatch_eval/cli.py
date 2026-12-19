@@ -72,9 +72,20 @@ def _report(args: argparse.Namespace) -> None:
 
     for path in build_report(args.results_dir, args.output_dir):
         print(f"wrote {path}")
-    print(f"wrote {build_dashboard(args.results_dir, args.dashboard)}")
+    print(f"wrote {build_dashboard(args.results_dir, args.dashboard, snapshot=args.snapshot)}")
+    if args.snapshot is not None:
+        print(f"wrote {args.snapshot}")
     if args.pdf:
         print(f"wrote {export_pdf(args.dashboard, args.dashboard.with_suffix('.pdf'))}")
+
+
+def _dashboard(args: argparse.Namespace) -> None:
+    from dispatch_eval.studies.dashboard import export_pdf, render_dashboard
+
+    output = render_dashboard(json.loads(args.snapshot.read_text()), args.output)
+    print(f"wrote {output}")
+    if args.pdf:
+        print(f"wrote {export_pdf(output, output.with_suffix('.pdf'))}")
 
 
 def _refresh(args: argparse.Namespace) -> None:
@@ -126,8 +137,15 @@ def main() -> None:
     report.add_argument("--results-dir", type=Path, default=Path("results"))
     report.add_argument("--output-dir", type=Path, default=Path("docs/figures"))
     report.add_argument("--dashboard", type=Path, default=Path("docs/dashboard.html"))
+    report.add_argument("--snapshot", type=Path, help="also save the dashboard's published aggregates")
     report.add_argument("--pdf", action="store_true", help="also print the dashboard to PDF (needs Chrome)")
     report.set_defaults(func=_report)
+
+    dashboard = sub.add_parser("dashboard", help="render the site from published aggregate results")
+    dashboard.add_argument("--snapshot", type=Path, default=Path("configs/dashboard-results.json"))
+    dashboard.add_argument("--output", type=Path, default=Path("docs/dashboard.html"))
+    dashboard.add_argument("--pdf", action="store_true", help="also print the dashboard to PDF (needs Chrome)")
+    dashboard.set_defaults(func=_dashboard)
 
     args = parser.parse_args()
     args.func(args)

@@ -1,8 +1,16 @@
-name: CI
+name: CI and Vercel
 
 on:
   push:
   pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fleet-ci-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   test:
@@ -10,10 +18,56 @@ jobs:
     env:
       DISPATCH_WANDB: "0"
     steps:
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v6
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6
         with:
           python-version: "3.12"
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: "22"
       - run: uv sync --locked
       - run: uv run ruff check .
       - run: uv run pytest -q
+      - run: node --test tests/dashboard_walkthrough.test.mjs
+
+  deploy:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: test
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: https://fleet-optimization-neon.vercel.app/
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: "22"
+      - name: Rebuild the public dashboard and PDF
+        run: |
+          uv sync --locked
+          uv run dispatch-eval dashboard --pdf
+      - name: Install Vercel CLI
+        run: npm install --global vercel@69.5.1
+      - name: Deploy the tested commit to Vercel
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+          VERCEL_TELEMETRY_DISABLED: "1"
+        run: |
+          if [[ -z "$VERCEL_TOKEN" || -z "$VERCEL_ORG_ID" || -z "$VERCEL_PROJECT_ID" ]]; then
+            echo "::error::Configure VERCEL_TOKEN, VERCEL_ORG_ID, and VERCEL_PROJECT_ID as Actions secrets."
+            exit 1
+          fi
+          release="$RUNNER_TEMP/fleet-dashboard"
+          mkdir "$release"
+          cp -r docs vercel.json "$release/"
+          cd "$release"
+          vercel pull --yes --environment=production
+          vercel build --prod
+          vercel deploy --prebuilt --prod --yes --meta "releaseCommit=$GITHUB_SHA"

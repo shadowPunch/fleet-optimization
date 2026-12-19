@@ -6,7 +6,7 @@ from datetime import time
 import polars as pl
 import pytest
 
-from dispatch_eval.studies.dashboard import _percent_intervals, build_dashboard
+from dispatch_eval.studies.dashboard import _percent_intervals, build_dashboard, render_dashboard
 
 
 def test_dashboard_embeds_results_as_json(tmp_path):
@@ -23,7 +23,10 @@ def test_dashboard_embeds_results_as_json(tmp_path):
     }))
     (tmp_path / "nyc_study_tight.json").write_text(json.dumps({"fleet_size": 4000, "note": "</script>"}))
 
-    html = build_dashboard(tmp_path, tmp_path / "out.html").read_text()
+    snapshot = tmp_path / "results.json"
+    html = build_dashboard(tmp_path, tmp_path / "out.html", snapshot=snapshot).read_text()
+    reproduced = render_dashboard(json.loads(snapshot.read_text()), tmp_path / "reproduced.html")
+    assert reproduced.read_text() == html
 
     payload = html.split("const DATA = ", 1)[1].split(";\n", 1)[0]
     data = json.loads(payload.replace("<\\/", "</"))
