@@ -34,6 +34,9 @@ jobs:
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     needs: test
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
     environment:
       name: production
       url: https://fleet-optimization-neon.vercel.app/
@@ -53,17 +56,17 @@ jobs:
           uv run dispatch-eval dashboard --pdf
       - name: Install Vercel CLI
         run: npm install --global vercel@69.5.1
+      - name: Authenticate to Vercel with GitHub OIDC
+        uses: vercel/authenticate-cli-action@1d60c0e74a487523ecfe0345df7d8045e187d70a # v1.0.0
+        with:
+          team: ${{ secrets.VERCEL_ORG_ID }}
+          audience: https://github.com/shadowPunch/fleet-optimization
       - name: Deploy the tested commit to Vercel
         env:
-          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
-          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
           VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
           VERCEL_TELEMETRY_DISABLED: "1"
         run: |
-          if [[ -z "$VERCEL_TOKEN" || -z "$VERCEL_ORG_ID" || -z "$VERCEL_PROJECT_ID" ]]; then
-            echo "::error::Configure VERCEL_TOKEN, VERCEL_ORG_ID, and VERCEL_PROJECT_ID as Actions secrets."
-            exit 1
-          fi
+          : "${VERCEL_PROJECT_ID:?Set the VERCEL_PROJECT_ID Actions secret}"
           release="$RUNNER_TEMP/fleet-dashboard"
           mkdir "$release"
           cp -r docs vercel.json "$release/"

@@ -107,8 +107,9 @@ grids, regimes and budgets are in [`configs/nyc.yaml`](configs/nyc.yaml).
 
 GitHub Actions runs the tests before deploying a push to `main` to Vercel.
 It rebuilds the dashboard and PDF from the checked-in aggregate snapshot.
-Configure the repository's `VERCEL_TOKEN`, `VERCEL_ORG_ID`, and
-`VERCEL_PROJECT_ID` Actions secrets for deployment.
+The production job exchanges its GitHub OIDC identity for a short-lived Vercel
+token. It uses `VERCEL_ORG_ID` and `VERCEL_PROJECT_ID` to select the project.
+The Vercel policy permits only this repository's main-branch CI workflow.
 
 - **Experiment tracking:** every calibration, validation and study run is a
   Weights & Biases run (project `fleet-dispatch-eval`); `DISPATCH_WANDB=0`
