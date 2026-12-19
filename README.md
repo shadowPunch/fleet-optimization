@@ -2,6 +2,8 @@
 
 [![CI](https://github.com/shadowPunch/fleet-optimization/actions/workflows/ci.yml/badge.svg)](https://github.com/shadowPunch/fleet-optimization/actions/workflows/ci.yml)
 
+**[Open the live dashboard](https://fleet-optimization-neon.vercel.app/)** · [One-page decision brief](https://fleet-optimization-neon.vercel.app/dashboard.pdf)
+
 Which dispatch algorithm should a ride-hailing platform run, and how sure can
 it be? This project builds an event-driven digital twin of Uber's Manhattan
 market from 556,000 real NYC trips, validates it on days it never saw, and
@@ -33,13 +35,12 @@ model propagated into the answer.
   tested fleet. The paired analysis puts the average extra fleet needed by
   greedy at a lower bound of about 3,100 cars.
 
-**[Interactive dashboard](docs/dashboard.html)** (download and open in a
-browser) and [one-page decision brief](docs/dashboard.pdf). The dashboard
-compares rider wait, service and fleet requirements across scenarios. Expand
-the supporting sections for detailed results, CSV export and validation. It
-runs offline from a single HTML file. The Working section animates two waves
-of riders across all five policies with 2, 5 or 8 cars. See the
-[technical documentation](TECHNICAL_DOCUMENTATION.md) for the full study.
+The dashboard compares rider wait, service and fleet requirements across
+scenarios. Expand the supporting sections for detailed results, CSV export and
+validation. The Working section animates two waves of riders across all five
+policies with 2, 5 or 8 cars. For offline use, open the downloaded
+`docs/dashboard.html` file in your browser. See the [technical documentation](TECHNICAL_DOCUMENTATION.md)
+for the full study.
 
 | Supply (cars) | Greedy wait | Best policy | Wait cut vs greedy | Riders served (best vs greedy) |
 |---|---|---|---|---|
