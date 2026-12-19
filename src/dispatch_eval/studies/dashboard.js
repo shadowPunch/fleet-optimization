@@ -605,16 +605,29 @@ renderDemand();
 renderComponents();
 
 const links = [...document.querySelectorAll(".topbar nav a")];
-function updateNav() {
-  const location = window.location.hash || "#dashboard";
-  const target = byId(location.slice(1));
-  const disclosure = target?.closest("details");
-  if (disclosure) disclosure.open = true;
-  const section = target?.closest("main > section")?.id ?? "dashboard";
+const navSections = links.map(link => byId(link.hash.slice(1)));
+const topbar = document.querySelector(".topbar");
+let navFrame = null;
+function markVisibleSection() {
+  navFrame = null;
+  const threshold = topbar.getBoundingClientRect().bottom + 28;
+  const atBottom = window.scrollY > 0 && window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
+  const current = (atBottom ? navSections.at(-1) : navSections.findLast(section => section.getBoundingClientRect().top <= threshold)) ?? navSections[0];
   for (const link of links) {
-    if (link.hash === `#${section}`) link.setAttribute("aria-current", "location");
+    if (link.hash === `#${current.id}`) link.setAttribute("aria-current", "location");
     else link.removeAttribute("aria-current");
   }
 }
-window.addEventListener("hashchange", updateNav);
-updateNav();
+function queueNavUpdate() {
+  if (navFrame === null) navFrame = requestAnimationFrame(markVisibleSection);
+}
+function openAnchorDetails() {
+  const target = byId(window.location.hash.slice(1));
+  const disclosure = target?.closest("details");
+  if (disclosure) disclosure.open = true;
+  queueNavUpdate();
+}
+window.addEventListener("scroll", queueNavUpdate, {passive: true});
+window.addEventListener("resize", queueNavUpdate);
+window.addEventListener("hashchange", openAnchorDetails);
+openAnchorDetails();

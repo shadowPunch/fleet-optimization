@@ -32,3 +32,22 @@ test("only available cars can take second-round pickups or be rebalanced", () =>
   assert.equal(buildDispatchDemo("lookahead_rebalance", 2).moves.length, 0);
   assert.ok(buildDispatchDemo("lookahead_rebalance", 5).moves.length > 0);
 });
+
+test("cars traverse the pickup route before boarding and finish repositioning in time", () => {
+  const scenario = buildDispatchDemo("lookahead_rebalance", 5);
+  const assignment = scenario.first.find(pair => pair.pickup > 0);
+  const car = assignment.car;
+  const onApproach = scenario.carAt(car, assignment.pickup / 2);
+  assert.equal(onApproach.state, "pickup");
+  assert.notEqual(String(onApproach.at), String(car.at));
+  assert.notEqual(String(onApproach.at), String(assignment.request.at));
+  assert.equal(String(scenario.carAt(car, assignment.pickup).at), String(assignment.request.at));
+  assert.equal(String(scenario.carAt(car, assignment.release).at), String(assignment.request.dest));
+
+  const {car: spare, to, duration} = scenario.moves[0];
+  assert.equal(scenario.carAt(spare, 1).state, "idle");
+  assert.equal(scenario.carAt(spare, 2 + duration / 2).state, "moving");
+  const arrived = scenario.carAt(spare, 2 + duration);
+  assert.equal(arrived.state, "idle");
+  assert.equal(String(arrived.at), String(to));
+});

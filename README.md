@@ -36,9 +36,9 @@ model propagated into the answer.
   greedy at a lower bound of about 3,100 cars.
 
 The dashboard compares rider wait, service and fleet requirements across
-scenarios. Expand the supporting sections for detailed results, CSV export and
-validation. The Working section animates two waves of riders across all five
-policies with 2, 5 or 8 cars. For offline use, open the downloaded
+scenarios. The animated explainer introduces the dispatch problem, data and
+results. In Working, follow two timed waves of rides across all five policies
+with 2, 5 or 8 cars. For offline use, open the downloaded
 `docs/dashboard.html` file in your browser. See the [technical documentation](TECHNICAL_DOCUMENTATION.md)
 for the full study.
 

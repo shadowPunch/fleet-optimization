@@ -32,6 +32,27 @@
         <p id="brief-takeaway">Dispatch performance by fleet size.</p>
       </div>
     </div>
+    <section id="problem" class="problem" aria-labelledby="problem-title">
+      <div class="problem-heading"><h2 id="problem-title">About the problem</h2></div>
+      <div class="problem-layout">
+        <div class="problem-visual">
+          <canvas id="problem-scene" width="660" height="310" role="img" aria-label="Cars and riders on opposite sides of a city grid"></canvas>
+          <div class="walk-transport problem-transport">
+            <button type="button" class="action walk-play" id="problem-play">Play explainer</button>
+            <label class="sr-only" for="problem-progress">Explainer progress</label>
+            <input id="problem-progress" type="range" min="0" max="1000" value="0">
+            <span id="problem-time" aria-hidden="true">0:00</span>
+          </div>
+        </div>
+        <div class="problem-notes">
+          <div class="problem-caption" aria-live="polite" aria-atomic="true">
+            <h3 id="problem-chapter">Why riders wait</h3>
+            <p id="problem-detail">When demand shifts across Manhattan, idle drivers may be several blocks away from the next pickup.</p>
+          </div>
+          <div class="problem-chapters" id="problem-chapters" role="group" aria-label="Explainer chapters"></div>
+        </div>
+      </div>
+    </section>
     <p id="study-empty" class="empty" hidden>No completed policy studies are available.</p>
     <div id="study-content" hidden>
       <div class="fleet-header" id="fleet-selector">
@@ -185,6 +206,7 @@
 
     <div class="walk-layout">
       <figure class="walk-figure">
+        <div class="walk-clock"><span id="walk-clock">16:52:30</span><span>Simulated time</span></div>
         <canvas id="walk-map" width="720" height="365" role="img" aria-label="Illustrative dispatch map"></canvas>
         <div class="walk-transport">
           <button type="button" class="action walk-play" id="walk-play">Play</button>
@@ -229,28 +251,30 @@
       <div>
         <h2 id="about-title">About Me</h2>
         <p class="about-name">Nrk <span>@shadowPunch</span></p>
-        <p>I build simulations and applied systems, from ride-hailing dispatch and robot coordination to computer vision and document processing.</p>
+        <p class="about-tagline">Me not hero, me want chill</p>
+        <p class="about-tagline">Building things that think, act, and sometimes surprise me back.</p>
       </div>
       <a class="action" href="https://github.com/shadowPunch">GitHub profile <span aria-hidden="true">↗</span></a>
     </div>
-    <div class="about-projects" aria-label="Selected GitHub projects">
-      <a href="https://github.com/shadowPunch/Monte-Carlo-simulation-of-Nanofilm-Depostion"><strong>Nanofilm growth simulation <span aria-hidden="true">↗</span></strong><p>Monte Carlo modeling of thin-film deposition.</p></a>
-      <a href="https://github.com/shadowPunch/Multi-Robot-Coordination"><strong>Multi-Robot Coordination <span aria-hidden="true">↗</span></strong><p>Robot mapping and conflict-aware path planning.</p></a>
-      <a href="https://github.com/shadowPunch/Warehouse-Automation"><strong>Warehouse Automation <span aria-hidden="true">↗</span></strong><p>Extracts information from bills and receipts using OCR.</p></a>
-      <a href="https://github.com/shadowPunch/Document-Distlllation-on-Edge-compute"><strong>Document Distillation on Edge <span aria-hidden="true">↗</span></strong><p>Local document parsing, structuring and summarization.</p></a>
+    <div class="about-details">
+      <div><h3>Who I am</h3><p>Final year undergrad at IIT Roorkee — building at the intersection of applied ML/DL, agentic AI, and robotics.</p></div>
+      <div><h3>What I’m into</h3><ul><li>Building end-to-end multimodal pipelines and products</li><li>Building agentic systems</li><li>Edge AI and efficient inference</li><li>Robotics &amp; perception systems</li></ul></div>
+      <div class="about-stack"><h3>Stack</h3><dl>
+        <div><dt>ML / DL</dt><dd>PyTorch, Hugging Face, LangChain, LangGraph, ONNX, scikit-learn, Sentence Transformers, spaCy, NLTK</dd></div>
+        <div><dt>Data / Infra</dt><dd>Python, NumPy, C++, R, Julia, Pandas, Docker, GCP, AWS, Whisper</dd></div>
+        <div><dt>Robotics / Systems</dt><dd>ROS 2, Gazebo, OpenCV, ArduPilot, MAVLink, embedded systems, Altium</dd></div>
+      </dl></div>
     </div>
+    <p class="about-closing">Always open to interesting problems — especially the ones that shouldn't work but somehow might.</p>
   </section>
 </main>
-
-<footer class="footer wrap">
-  <span>NYC Taxi &amp; Limousine Commission · High-volume for-hire vehicle records</span>
-  <span>Simulation estimates</span>
-</footer>
 
 <script>
 const DATA = /*__DATA__*/null;
 /*__SCRIPT__*/
+/*__SPRITES__*/
 /*__WALKTHROUGH__*/
+/*__PROBLEM__*/
 </script>
 </body>
 </html>

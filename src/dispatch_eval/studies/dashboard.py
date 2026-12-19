@@ -119,7 +119,9 @@ def render_dashboard(data: dict, output: Path) -> Path:
     page = (
         template.replace("/*__STYLES__*/", TEMPLATE.with_name("dashboard.css").read_text())
         .replace("/*__SCRIPT__*/", TEMPLATE.with_name("dashboard.js").read_text())
+        .replace("/*__SPRITES__*/", TEMPLATE.with_name("dashboard_sprites.js").read_text())
         .replace("/*__WALKTHROUGH__*/", TEMPLATE.with_name("dashboard_walkthrough.js").read_text())
+        .replace("/*__PROBLEM__*/", TEMPLATE.with_name("dashboard_problem.js").read_text())
         .replace("/*__HERO_STYLE__*/", hero_style)
         .replace("__PROFILE_IMAGE__", profile_image)
         .replace(PLACEHOLDER, payload)

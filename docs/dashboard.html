@@ -70,6 +70,20 @@ main { padding-block: 18px 24px; }
 .hero .eyebrow { color: #ffd2a9; }
 .hero h1 { font-size: clamp(33px, 4.6vw, 62px); line-height: 1; font-weight: 760; margin-block: 7px 9px; letter-spacing: -.055em; }
 .hero p:not(.eyebrow) { font-size: clamp(13px, 1.4vw, 15px); color: #e4e8ee; }
+.problem { margin-block: 14px 17px; }
+.problem-heading { margin-bottom: 7px; }
+.problem-heading h2 { font-size: 19px; }
+.problem-layout { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(245px, 1fr); gap: 8px; }
+.problem-visual { overflow: hidden; border: 1px solid #28364b; border-radius: 10px; background: #101a2c; }
+.problem-visual canvas { display: block; width: 100%; height: auto; }
+.problem-transport { color: #c0cee1; font-size: 12px; font-variant-numeric: tabular-nums; }
+.problem-notes { display: grid; gap: 10px; align-content: space-between; border: 1px solid var(--rule); border-radius: 10px; background: var(--panel); padding: 13px; }
+.problem-caption h3 { font-size: clamp(17px, 2.7vw, 26px); margin-bottom: 6px; }
+.problem-caption p { font-size: 13px; }
+.problem-chapters { display: grid; gap: 4px; }
+.problem-chapters button { display: grid; gap: 2px; position: relative; overflow: hidden; padding: 6px 8px; text-align: left; color: var(--muted); background: var(--bg); font-size: 12px; font-weight: 670; border: 1px solid var(--rule); border-radius: 5px; }
+.problem-chapters button[aria-pressed="true"] { color: var(--ink); border-color: #cf9574; background: var(--tint); }
+.problem-chapters button[aria-pressed="true"]::after { content: ""; width: var(--chapter-progress, 0%); height: 2px; position: absolute; inset: auto 0 0; background: var(--orange); }
 .fleet-header { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 3px 12px; margin: 15px 0 7px; }
 .fleet-header h2 { font-size: 16px; }
 .fleet-header p { font-size: 12px; }
@@ -142,6 +156,8 @@ figure.card { display: flex; flex-direction: column; gap: 5px; }
 .walk-steps button small { font-size: 11px; font-weight: 400; }
 .walk-layout { display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(265px, 1fr); column-gap: 10px; }
 .walk-figure { display: flex; flex-direction: column; align-self: start; overflow: hidden; border-radius: 10px; border: 1px solid #28364b; background: #111b2b; }
+.walk-clock { display: flex; align-items: center; gap: 7px; border-bottom: 1px solid #324257; padding: 6px 11px; color: #aebfd2; font-size: 11px; }
+.walk-clock span:first-child { color: #e7eef8; font: 700 13px var(--mono); }
 .walk-figure canvas { display: block; width: 100%; height: auto; }
 .walk-legend { display: flex; gap: 4px 14px; flex-wrap: wrap; padding: 7px 11px; border-top: 1px solid #324257; color: #e2e9f3; font-size: 11px; }
 .walk-legend span { display: flex; align-items: center; gap: 5px; }
@@ -164,20 +180,25 @@ figure.card { display: flex; flex-direction: column; gap: 5px; }
 .walk-metrics dd { font-weight: 720; font-variant-numeric: tabular-nums; }
 .walk-explanation .walk-footnote { margin-top: auto; color: var(--muted); font-size: 11px; }
 .policy-guide { display: grid; grid-template-columns: repeat(auto-fit, minmax(168px, 1fr)); gap: 7px; margin-top: 8px; }
-.policy-guide article, .about-projects a { padding: 10px; border: 1px solid var(--rule); border-radius: 8px; background: var(--panel); }
+.policy-guide article { padding: 10px; border: 1px solid var(--rule); border-radius: 8px; background: var(--panel); }
 .policy-guide h3 { font-size: 13px; letter-spacing: 0; }
-.policy-guide p, .about-projects p { margin-top: 3px; font-size: 12px; }
+.policy-guide p { margin-top: 3px; font-size: 12px; }
 .about-profile { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 12px; padding: 14px; border: 1px solid var(--rule); border-radius: 10px; background: var(--panel); }
 .about-profile .action { align-self: start; text-decoration: none; }
 .about-profile img { border-radius: 10px; }
 .about-profile h2 { font-size: 16px; }
 .about-profile .about-name { margin-block: 2px; color: var(--ink); font-size: 20px; font-weight: 750; }
 .about-name span { color: var(--muted); font-size: 12px; font-weight: 550; }
-.about-projects { display: grid; grid-template-columns: repeat(auto-fit, minmax(215px, 1fr)); gap: 7px; margin-top: 8px; }
-.about-projects a { text-decoration: none; }
-.about-projects a:hover { border-color: var(--orange); }
-.about-projects strong { font-size: 13px; }
-.about-projects strong span { color: var(--orange); }
+.about-tagline { font-size: 13px; }
+.about-details { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-top: 8px; }
+.about-details > div { padding: 11px 13px; border: 1px solid var(--rule); border-radius: 8px; background: var(--panel); }
+.about-details h3 { margin-bottom: 5px; font-size: 14px; }
+.about-details p, .about-details li, .about-details dd { color: var(--muted); font-size: 13px; }
+.about-details ul { margin: 0; padding-left: 17px; }
+.about-stack { grid-column: 1 / -1; }
+.about-stack dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 5px 12px; }
+.about-stack dt { font-weight: 670; font-size: 12px; }
+.about-closing { margin-top: 8px; font-size: 12px; font-style: italic; }
 .appendix { display: grid; gap: 6px; margin-top: 10px; }
 .disclosure { border: 1px solid var(--rule); border-radius: 8px; background: var(--panel); }
 .disclosure summary { padding: 9px 12px; cursor: pointer; font-weight: 670; }
@@ -215,7 +236,6 @@ tbody tr:last-child > * { border-bottom: 0; }
 .method-notes dt { font-weight: 680; }
 .method-notes dd { color: var(--muted); }
 .empty { margin-block: 12px; padding: 12px; border: 1px dashed var(--rule); border-radius: 7px; }
-.footer { display: flex; justify-content: space-between; align-items: baseline; gap: 4px 12px; flex-wrap: wrap; color: var(--muted); padding-bottom: 16px; font-size: 11px; }
 @media (max-width: 920px) {
   .wrap { width: calc(100% - 36px); }
   .hero::before { background-size: auto, auto 118%; }
@@ -238,7 +258,8 @@ tbody tr:last-child > * { border-bottom: 0; }
   .kpi:nth-child(n+3) { border-top: 1px solid var(--rule); }
   .kpi small { font-size: 11px; }
   .benchmark-grid, .grid-two { grid-template-columns: 1fr; }
-  .walk-layout { grid-template-columns: 1fr; row-gap: 7px; }
+  .walk-layout, .problem-layout, .about-details { grid-template-columns: 1fr; row-gap: 7px; }
+  .problem-chapters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .walk-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .about-profile { grid-template-columns: auto 1fr; gap: 8px; }
   .about-profile img { width: 58px; height: 58px; }
@@ -252,7 +273,7 @@ tbody tr:last-child > * { border-bottom: 0; }
 @media print {
   body { background: white; print-color-adjust: exact; }
   .wrap { width: 100%; }
-  .topbar, .skip, .appendix, .segments, .tooltip, .interactive-note, .walkthrough, .about { display: none !important; }
+  .topbar, .skip, .appendix, .segments, .tooltip, .interactive-note, .walkthrough, .about, .problem { display: none !important; }
   main { padding-block: 0 9px; }
   .hero { min-height: 109px; padding: 14px 24px; }
   .hero h1 { font-size: 41px; }
@@ -291,6 +312,27 @@ tbody tr:last-child > * { border-bottom: 0; }
         <p id="brief-takeaway">Dispatch performance by fleet size.</p>
       </div>
     </div>
+    <section id="problem" class="problem" aria-labelledby="problem-title">
+      <div class="problem-heading"><h2 id="problem-title">About the problem</h2></div>
+      <div class="problem-layout">
+        <div class="problem-visual">
+          <canvas id="problem-scene" width="660" height="310" role="img" aria-label="Cars and riders on opposite sides of a city grid"></canvas>
+          <div class="walk-transport problem-transport">
+            <button type="button" class="action walk-play" id="problem-play">Play explainer</button>
+            <label class="sr-only" for="problem-progress">Explainer progress</label>
+            <input id="problem-progress" type="range" min="0" max="1000" value="0">
+            <span id="problem-time" aria-hidden="true">0:00</span>
+          </div>
+        </div>
+        <div class="problem-notes">
+          <div class="problem-caption" aria-live="polite" aria-atomic="true">
+            <h3 id="problem-chapter">Why riders wait</h3>
+            <p id="problem-detail">When demand shifts across Manhattan, idle drivers may be several blocks away from the next pickup.</p>
+          </div>
+          <div class="problem-chapters" id="problem-chapters" role="group" aria-label="Explainer chapters"></div>
+        </div>
+      </div>
+    </section>
     <p id="study-empty" class="empty" hidden>No completed policy studies are available.</p>
     <div id="study-content" hidden>
       <div class="fleet-header" id="fleet-selector">
@@ -444,6 +486,7 @@ tbody tr:last-child > * { border-bottom: 0; }
 
     <div class="walk-layout">
       <figure class="walk-figure">
+        <div class="walk-clock"><span id="walk-clock">16:52:30</span><span>Simulated time</span></div>
         <canvas id="walk-map" width="720" height="365" role="img" aria-label="Illustrative dispatch map"></canvas>
         <div class="walk-transport">
           <button type="button" class="action walk-play" id="walk-play">Play</button>
@@ -488,23 +531,23 @@ tbody tr:last-child > * { border-bottom: 0; }
       <div>
         <h2 id="about-title">About Me</h2>
         <p class="about-name">Nrk <span>@shadowPunch</span></p>
-        <p>I build simulations and applied systems, from ride-hailing dispatch and robot coordination to computer vision and document processing.</p>
+        <p class="about-tagline">Me not hero, me want chill</p>
+        <p class="about-tagline">Building things that think, act, and sometimes surprise me back.</p>
       </div>
       <a class="action" href="https://github.com/shadowPunch">GitHub profile <span aria-hidden="true">↗</span></a>
     </div>
-    <div class="about-projects" aria-label="Selected GitHub projects">
-      <a href="https://github.com/shadowPunch/Monte-Carlo-simulation-of-Nanofilm-Depostion"><strong>Nanofilm growth simulation <span aria-hidden="true">↗</span></strong><p>Monte Carlo modeling of thin-film deposition.</p></a>
-      <a href="https://github.com/shadowPunch/Multi-Robot-Coordination"><strong>Multi-Robot Coordination <span aria-hidden="true">↗</span></strong><p>Robot mapping and conflict-aware path planning.</p></a>
-      <a href="https://github.com/shadowPunch/Warehouse-Automation"><strong>Warehouse Automation <span aria-hidden="true">↗</span></strong><p>Extracts information from bills and receipts using OCR.</p></a>
-      <a href="https://github.com/shadowPunch/Document-Distlllation-on-Edge-compute"><strong>Document Distillation on Edge <span aria-hidden="true">↗</span></strong><p>Local document parsing, structuring and summarization.</p></a>
+    <div class="about-details">
+      <div><h3>Who I am</h3><p>Final year undergrad at IIT Roorkee — building at the intersection of applied ML/DL, agentic AI, and robotics.</p></div>
+      <div><h3>What I’m into</h3><ul><li>Building end-to-end multimodal pipelines and products</li><li>Building agentic systems</li><li>Edge AI and efficient inference</li><li>Robotics &amp; perception systems</li></ul></div>
+      <div class="about-stack"><h3>Stack</h3><dl>
+        <div><dt>ML / DL</dt><dd>PyTorch, Hugging Face, LangChain, LangGraph, ONNX, scikit-learn, Sentence Transformers, spaCy, NLTK</dd></div>
+        <div><dt>Data / Infra</dt><dd>Python, NumPy, C++, R, Julia, Pandas, Docker, GCP, AWS, Whisper</dd></div>
+        <div><dt>Robotics / Systems</dt><dd>ROS 2, Gazebo, OpenCV, ArduPilot, MAVLink, embedded systems, Altium</dd></div>
+      </dl></div>
     </div>
+    <p class="about-closing">Always open to interesting problems — especially the ones that shouldn't work but somehow might.</p>
   </section>
 </main>
-
-<footer class="footer wrap">
-  <span>NYC Taxi &amp; Limousine Commission · High-volume for-hire vehicle records</span>
-  <span>Simulation estimates</span>
-</footer>
 
 <script>
 const DATA = {"labels": {"greedy": "Greedy nearest-vehicle", "batched": "Batched matching", "value_aware": "Value-aware matching", "fluid_rebalance": "Value-aware + fluid rebalancing", "lookahead_rebalance": "Value-aware + lookahead rebalancing"}, "policy_order": ["greedy", "batched", "value_aware", "fluid_rebalance", "lookahead_rebalance"], "regime_order": ["shortage", "tight", "mid", "abundant"], "eda": {"summary": {"trips": 556297, "days": 14, "zones": 69, "trips_per_day": 39735.5, "median_wait_s": 181.0, "p90_wait_s": 358.0, "median_approach_s": 117.0, "median_boarding_s": 45.0, "median_trip_s": 850.0, "same_zone_trip_share": 0.046775373586411574, "peak_busy_vehicles": 3079.533253968254}, "demand": [{"slot": "12:00", "mean": 1396.642857142857, "min": 1027, "max": 1806}, {"slot": "12:15", "mean": 1378.857142857143, "min": 1091, "max": 1764}, {"slot": "12:30", "mean": 1412.0714285714287, "min": 1080, "max": 1820}, {"slot": "12:45", "mean": 1330.0714285714287, "min": 989, "max": 1757}, {"slot": "13:00", "mean": 1341.5714285714287, "min": 1031, "max": 1733}, {"slot": "13:15", "mean": 1349.5, "min": 1042, "max": 1753}, {"slot": "13:30", "mean": 1454.7142857142858, "min": 1068, "max": 1975}, {"slot": "13:45", "mean": 1410.857142857143, "min": 1040, "max": 1793}, {"slot": "14:00", "mean": 1466.5, "min": 1094, "max": 1899}, {"slot": "14:15", "mean": 1483.857142857143, "min": 1092, "max": 1922}, {"slot": "14:30", "mean": 1564.2857142857142, "min": 1166, "max": 2006}, {"slot": "14:45", "mean": 1549.0, "min": 1128, "max": 2004}, {"slot": "15:00", "mean": 1595.7142857142858, "min": 1113, "max": 2065}, {"slot": "15:15", "mean": 1549.642857142857, "min": 1035, "max": 2036}, {"slot": "15:30", "mean": 1649.357142857143, "min": 1155, "max": 2290}, {"slot": "15:45", "mean": 1615.5714285714287, "min": 1161, "max": 2087}, {"slot": "16:00", "mean": 1682.9285714285713, "min": 1229, "max": 2195}, {"slot": "16:15", "mean": 1618.9285714285713, "min": 1119, "max": 2065}, {"slot": "16:30", "mean": 1827.642857142857, "min": 1250, "max": 2589}, {"slot": "16:45", "mean": 1919.0714285714287, "min": 1291, "max": 2612}, {"slot": "17:00", "mean": 2193.9285714285716, "min": 1412, "max": 3018}, {"slot": "17:15", "mean": 2182.3571428571427, "min": 1352, "max": 2903}, {"slot": "17:30", "mean": 2373.4285714285716, "min": 1429, "max": 3115}, {"slot": "17:45", "mean": 2389.0, "min": 1443, "max": 3044}], "components": [{"hour": 12, "trips": 77247, "wait": 191.91547891827514, "approach": 127.61906611259984, "boarding": 64.2964128056753}, {"hour": 13, "trips": 77793, "wait": 190.1597573046418, "approach": 126.34688211021557, "boarding": 63.81287519442623}, {"hour": 14, "trips": 84891, "wait": 198.2773085486094, "approach": 136.02079136775393, "boarding": 62.25651718085545}, {"hour": 15, "trips": 89744, "wait": 205.65353672668925, "approach": 145.02887101087538, "boarding": 60.62466571581387}, {"hour": 16, "trips": 98680, "wait": 208.94415281718688, "approach": 147.01078232671262, "boarding": 61.93337049047426}, {"hour": 17, "trips": 127942, "wait": 239.13640555876881, "approach": 177.26864516734145, "boarding": 61.86776039142737}]}, "validation": {"fleet_size": 10000, "intra_zone_median_seconds": 120, "intra_zone_sigma": 0.6736137802836223, "calibration_ks": 0.05028280301552113, "calibration_hit_boundary": true, "wait_ks_distance": 0.030825169002415304, "wait_ks_pass": true, "approach_ks_distance": 0.07633238662388823, "hour_of_day_cosine": 0.9861701334924279, "hour_of_day_cosine_pass": true, "held_out_trips": 178948, "simulated_completed": 138476, "quantiles": [{"quantile": 0.1, "held_out_wait": 92.0, "simulated_wait": 87.13390733666074, "held_out_approach": 36.0, "simulated_approach": 53.02686251209229}, {"quantile": 0.25, "held_out_wait": 133.0, "simulated_wait": 127.86171109241491, "held_out_approach": 70.0, "simulated_approach": 78.82794010962061}, {"quantile": 0.5, "held_out_wait": 187.0, "simulated_wait": 188.50054209150358, "held_out_approach": 123.0, "simulated_approach": 123.03494668554595}, {"quantile": 0.75, "held_out_wait": 264.0, "simulated_wait": 267.6643062730533, "held_out_approach": 201.0, "simulated_approach": 193.96242100281188}, {"quantile": 0.9, "held_out_wait": 367.0, "simulated_wait": 378.89293855044343, "held_out_approach": 305.6000000000058, "simulated_approach": 295.34461650873163}], "calibration_grid": [{"fleet_size": 1500, "intra_zone_median_seconds": 45, "ks_distance": 0.8222419831759051, "simulated_median_wait": 957.6785826690884}, {"fleet_size": 1500, "intra_zone_median_seconds": 60, "ks_distance": 0.827100310957436, "simulated_median_wait": 957.9909522083908}, {"fleet_size": 1500, "intra_zone_median_seconds": 90, "ks_distance": 0.8325885331201265, "simulated_median_wait": 961.2318545788639}, {"fleet_size": 1500, "intra_zone_median_seconds": 120, "ks_distance": 0.8435088025252111, "simulated_median_wait": 967.8782893364996}, {"fleet_size": 1500, "intra_zone_median_seconds": 150, "ks_distance": 0.8530848985849638, "simulated_median_wait": 969.3611794166625}, {"fleet_size": 1500, "intra_zone_median_seconds": 180, "ks_distance": 0.8626400849254021, "simulated_median_wait": 969.8451391369299}, {"fleet_size": 1500, "intra_zone_median_seconds": 240, "ks_distance": 0.8768402570738698, "simulated_median_wait": 975.8829088757548}, {"fleet_size": 1500, "intra_zone_median_seconds": 300, "ks_distance": 0.8911382637695713, "simulated_median_wait": 984.7105453438267}, {"fleet_size": 2000, "intra_zone_median_seconds": 45, "ks_distance": 0.7403124865193811, "simulated_median_wait": 797.4249390632212}, {"fleet_size": 2000, "intra_zone_median_seconds": 60, "ks_distance": 0.7377096381538869, "simulated_median_wait": 792.5028418553593}, {"fleet_size": 2000, "intra_zone_median_seconds": 90, "ks_distance": 0.75990848477978, "simulated_median_wait": 812.9985050837158}, {"fleet_size": 2000, "intra_zone_median_seconds": 120, "ks_distance": 0.7725591582646372, "simulated_median_wait": 813.0391236410669}, {"fleet_size": 2000, "intra_zone_median_seconds": 150, "ks_distance": 0.7919807699292669, "simulated_median_wait": 829.2251221614679}, {"fleet_size": 2000, "intra_zone_median_seconds": 180, "ks_distance": 0.8085488723451648, "simulated_median_wait": 835.7415928519272}, {"fleet_size": 2000, "intra_zone_median_seconds": 240, "ks_distance": 0.8326786687095821, "simulated_median_wait": 846.0913312974862}, {"fleet_size": 2000, "intra_zone_median_seconds": 300, "ks_distance": 0.8542677405081254, "simulated_median_wait": 861.3939878792662}, {"fleet_size": 2500, "intra_zone_median_seconds": 45, "ks_distance": 0.4717257671517559, "simulated_median_wait": 461.1840336237219}, {"fleet_size": 2500, "intra_zone_median_seconds": 60, "ks_distance": 0.48590703795774576, "simulated_median_wait": 479.4589180557841}, {"fleet_size": 2500, "intra_zone_median_seconds": 90, "ks_distance": 0.5105927359633458, "simulated_median_wait": 503.1795876201138}, {"fleet_size": 2500, "intra_zone_median_seconds": 120, "ks_distance": 0.5419371739702616, "simulated_median_wait": 528.2801584962308}, {"fleet_size": 2500, "intra_zone_median_seconds": 150, "ks_distance": 0.5755522892230434, "simulated_median_wait": 546.5025827428876}, {"fleet_size": 2500, "intra_zone_median_seconds": 180, "ks_distance": 0.6177249707276786, "simulated_median_wait": 571.3608600430175}, {"fleet_size": 2500, "intra_zone_median_seconds": 240, "ks_distance": 0.687300015836527, "simulated_median_wait": 618.3874222828217}, {"fleet_size": 2500, "intra_zone_median_seconds": 300, "ks_distance": 0.7397838417230753, "simulated_median_wait": 649.4249559465932}, {"fleet_size": 3000, "intra_zone_median_seconds": 45, "ks_distance": 0.2016597659985706, "simulated_median_wait": 152.93242387656983}, {"fleet_size": 3000, "intra_zone_median_seconds": 60, "ks_distance": 0.2053508296123615, "simulated_median_wait": 170.98531425838792}, {"fleet_size": 3000, "intra_zone_median_seconds": 90, "ks_distance": 0.24252045731006644, "simulated_median_wait": 218.5651059773145}, {"fleet_size": 3000, "intra_zone_median_seconds": 120, "ks_distance": 0.29217502640582294, "simulated_median_wait": 265.02122537915784}, {"fleet_size": 3000, "intra_zone_median_seconds": 150, "ks_distance": 0.3713708092325673, "simulated_median_wait": 318.09885769844914}, {"fleet_size": 3000, "intra_zone_median_seconds": 180, "ks_distance": 0.4261156805015823, "simulated_median_wait": 350.89520277334486}, {"fleet_size": 3000, "intra_zone_median_seconds": 240, "ks_distance": 0.5361200744754457, "simulated_median_wait": 421.30849905029703}, {"fleet_size": 3000, "intra_zone_median_seconds": 300, "ks_distance": 0.6295963904762205, "simulated_median_wait": 480.0574260569956}, {"fleet_size": 3500, "intra_zone_median_seconds": 45, "ks_distance": 0.2404121415152788, "simulated_median_wait": 131.64674470388218}, {"fleet_size": 3500, "intra_zone_median_seconds": 60, "ks_distance": 0.16350956053043159, "simulated_median_wait": 149.13429240409369}, {"fleet_size": 3500, "intra_zone_median_seconds": 90, "ks_distance": 0.12962901751900502, "simulated_median_wait": 185.47170851691408}, {"fleet_size": 3500, "intra_zone_median_seconds": 120, "ks_distance": 0.19167212527521804, "simulated_median_wait": 223.32055222015333}, {"fleet_size": 3500, "intra_zone_median_seconds": 150, "ks_distance": 0.2815400230392717, "simulated_median_wait": 264.9633099836674}, {"fleet_size": 3500, "intra_zone_median_seconds": 180, "ks_distance": 0.3639674725606365, "simulated_median_wait": 304.07521987578093}, {"fleet_size": 3500, "intra_zone_median_seconds": 240, "ks_distance": 0.49467559865068833, "simulated_median_wait": 377.86389969115044}, {"fleet_size": 3500, "intra_zone_median_seconds": 300, "ks_distance": 0.5985276120764034, "simulated_median_wait": 442.1499070558307}, {"fleet_size": 4000, "intra_zone_median_seconds": 45, "ks_distance": 0.28545891812900026, "simulated_median_wait": 118.81045374895984}, {"fleet_size": 4000, "intra_zone_median_seconds": 60, "ks_distance": 0.20370301848906355, "simulated_median_wait": 138.84496307450536}, {"fleet_size": 4000, "intra_zone_median_seconds": 90, "ks_distance": 0.06832095506355798, "simulated_median_wait": 172.28609807637986}, {"fleet_size": 4000, "intra_zone_median_seconds": 120, "ks_distance": 0.12746122877003807, "simulated_median_wait": 206.35267676574625}, {"fleet_size": 4000, "intra_zone_median_seconds": 150, "ks_distance": 0.22178247773333154, "simulated_median_wait": 238.80798189898178}, {"fleet_size": 4000, "intra_zone_median_seconds": 180, "ks_distance": 0.3112010550262048, "simulated_median_wait": 273.6278933119793}, {"fleet_size": 4000, "intra_zone_median_seconds": 240, "ks_distance": 0.44924590107678497, "simulated_median_wait": 343.054438330204}, {"fleet_size": 4000, "intra_zone_median_seconds": 300, "ks_distance": 0.5670573426774508, "simulated_median_wait": 412.76332306492804}, {"fleet_size": 5000, "intra_zone_median_seconds": 45, "ks_distance": 0.31379727488981657, "simulated_median_wait": 112.51509284075883}, {"fleet_size": 5000, "intra_zone_median_seconds": 60, "ks_distance": 0.2280965804917052, "simulated_median_wait": 132.37670452016073}, {"fleet_size": 5000, "intra_zone_median_seconds": 90, "ks_distance": 0.0883751026198473, "simulated_median_wait": 164.76899943844558}, {"fleet_size": 5000, "intra_zone_median_seconds": 120, "ks_distance": 0.08432354100531259, "simulated_median_wait": 195.61728305318684}, {"fleet_size": 5000, "intra_zone_median_seconds": 150, "ks_distance": 0.1881470524537947, "simulated_median_wait": 227.22562897154637}, {"fleet_size": 5000, "intra_zone_median_seconds": 180, "ks_distance": 0.27565600198904555, "simulated_median_wait": 258.1890865878595}, {"fleet_size": 5000, "intra_zone_median_seconds": 240, "ks_distance": 0.41889559463740805, "simulated_median_wait": 321.1849831719337}, {"fleet_size": 5000, "intra_zone_median_seconds": 300, "ks_distance": 0.5329534153168567, "simulated_median_wait": 387.4980335942091}, {"fleet_size": 6500, "intra_zone_median_seconds": 45, "ks_distance": 0.33985605402111657, "simulated_median_wait": 108.66741754809846}, {"fleet_size": 6500, "intra_zone_median_seconds": 60, "ks_distance": 0.24940100307684906, "simulated_median_wait": 127.53946706081115}, {"fleet_size": 6500, "intra_zone_median_seconds": 90, "ks_distance": 0.10278611582210223, "simulated_median_wait": 159.45989832490022}, {"fleet_size": 6500, "intra_zone_median_seconds": 120, "ks_distance": 0.05772501501292493, "simulated_median_wait": 190.24848140282666}, {"fleet_size": 6500, "intra_zone_median_seconds": 150, "ks_distance": 0.16621151488072733, "simulated_median_wait": 219.89808597139563}, {"fleet_size": 6500, "intra_zone_median_seconds": 180, "ks_distance": 0.2627603055986689, "simulated_median_wait": 251.2404187042739}, {"fleet_size": 6500, "intra_zone_median_seconds": 240, "ks_distance": 0.3993141037655874, "simulated_median_wait": 311.1545348610648}, {"fleet_size": 6500, "intra_zone_median_seconds": 300, "ks_distance": 0.5194230147199983, "simulated_median_wait": 375.13490352435525}, {"fleet_size": 8000, "intra_zone_median_seconds": 45, "ks_distance": 0.34774369742152084, "simulated_median_wait": 107.46817335290325}, {"fleet_size": 8000, "intra_zone_median_seconds": 60, "ks_distance": 0.2553835228999244, "simulated_median_wait": 126.6551253134271}, {"fleet_size": 8000, "intra_zone_median_seconds": 90, "ks_distance": 0.10660092748468042, "simulated_median_wait": 158.19743154592197}, {"fleet_size": 8000, "intra_zone_median_seconds": 120, "ks_distance": 0.05216562787417045, "simulated_median_wait": 189.02093863457412}, {"fleet_size": 8000, "intra_zone_median_seconds": 150, "ks_distance": 0.15812363266246687, "simulated_median_wait": 217.20428967461635}, {"fleet_size": 8000, "intra_zone_median_seconds": 180, "ks_distance": 0.25426316932292437, "simulated_median_wait": 247.7698746019687}, {"fleet_size": 8000, "intra_zone_median_seconds": 240, "ks_distance": 0.3969293526982306, "simulated_median_wait": 306.98842571584896}, {"fleet_size": 8000, "intra_zone_median_seconds": 300, "ks_distance": 0.5101336103260329, "simulated_median_wait": 368.79460754914635}, {"fleet_size": 10000, "intra_zone_median_seconds": 45, "ks_distance": 0.35039323405251893, "simulated_median_wait": 106.78607971190104}, {"fleet_size": 10000, "intra_zone_median_seconds": 60, "ks_distance": 0.257606313716681, "simulated_median_wait": 126.11096368709343}, {"fleet_size": 10000, "intra_zone_median_seconds": 90, "ks_distance": 0.11001527933653227, "simulated_median_wait": 157.43407662441405}, {"fleet_size": 10000, "intra_zone_median_seconds": 120, "ks_distance": 0.05028280301552113, "simulated_median_wait": 188.37693014058095}, {"fleet_size": 10000, "intra_zone_median_seconds": 150, "ks_distance": 0.15678611230889627, "simulated_median_wait": 216.90289329895404}, {"fleet_size": 10000, "intra_zone_median_seconds": 180, "ks_distance": 0.24948007143143408, "simulated_median_wait": 246.9376614323188}, {"fleet_size": 10000, "intra_zone_median_seconds": 240, "ks_distance": 0.3945811340503402, "simulated_median_wait": 305.54309866038517}, {"fleet_size": 10000, "intra_zone_median_seconds": 300, "ks_distance": 0.5088957685689142, "simulated_median_wait": 369.1617912698366}], "grid": [{"fleet_size": 1500, "intra_zone_median_seconds": 45, "ks_distance": 0.8222419831759051, "simulated_median_wait": 957.6785826690884}, {"fleet_size": 1500, "intra_zone_median_seconds": 60, "ks_distance": 0.827100310957436, "simulated_median_wait": 957.9909522083908}, {"fleet_size": 1500, "intra_zone_median_seconds": 90, "ks_distance": 0.8325885331201265, "simulated_median_wait": 961.2318545788639}, {"fleet_size": 1500, "intra_zone_median_seconds": 120, "ks_distance": 0.8435088025252111, "simulated_median_wait": 967.8782893364996}, {"fleet_size": 1500, "intra_zone_median_seconds": 150, "ks_distance": 0.8530848985849638, "simulated_median_wait": 969.3611794166625}, {"fleet_size": 1500, "intra_zone_median_seconds": 180, "ks_distance": 0.8626400849254021, "simulated_median_wait": 969.8451391369299}, {"fleet_size": 1500, "intra_zone_median_seconds": 240, "ks_distance": 0.8768402570738698, "simulated_median_wait": 975.8829088757548}, {"fleet_size": 1500, "intra_zone_median_seconds": 300, "ks_distance": 0.8911382637695713, "simulated_median_wait": 984.7105453438267}, {"fleet_size": 2000, "intra_zone_median_seconds": 45, "ks_distance": 0.7403124865193811, "simulated_median_wait": 797.4249390632212}, {"fleet_size": 2000, "intra_zone_median_seconds": 60, "ks_distance": 0.7377096381538869, "simulated_median_wait": 792.5028418553593}, {"fleet_size": 2000, "intra_zone_median_seconds": 90, "ks_distance": 0.75990848477978, "simulated_median_wait": 812.9985050837158}, {"fleet_size": 2000, "intra_zone_median_seconds": 120, "ks_distance": 0.7725591582646372, "simulated_median_wait": 813.0391236410669}, {"fleet_size": 2000, "intra_zone_median_seconds": 150, "ks_distance": 0.7919807699292669, "simulated_median_wait": 829.2251221614679}, {"fleet_size": 2000, "intra_zone_median_seconds": 180, "ks_distance": 0.8085488723451648, "simulated_median_wait": 835.7415928519272}, {"fleet_size": 2000, "intra_zone_median_seconds": 240, "ks_distance": 0.8326786687095821, "simulated_median_wait": 846.0913312974862}, {"fleet_size": 2000, "intra_zone_median_seconds": 300, "ks_distance": 0.8542677405081254, "simulated_median_wait": 861.3939878792662}, {"fleet_size": 2500, "intra_zone_median_seconds": 45, "ks_distance": 0.4717257671517559, "simulated_median_wait": 461.1840336237219}, {"fleet_size": 2500, "intra_zone_median_seconds": 60, "ks_distance": 0.48590703795774576, "simulated_median_wait": 479.4589180557841}, {"fleet_size": 2500, "intra_zone_median_seconds": 90, "ks_distance": 0.5105927359633458, "simulated_median_wait": 503.1795876201138}, {"fleet_size": 2500, "intra_zone_median_seconds": 120, "ks_distance": 0.5419371739702616, "simulated_median_wait": 528.2801584962308}, {"fleet_size": 2500, "intra_zone_median_seconds": 150, "ks_distance": 0.5755522892230434, "simulated_median_wait": 546.5025827428876}, {"fleet_size": 2500, "intra_zone_median_seconds": 180, "ks_distance": 0.6177249707276786, "simulated_median_wait": 571.3608600430175}, {"fleet_size": 2500, "intra_zone_median_seconds": 240, "ks_distance": 0.687300015836527, "simulated_median_wait": 618.3874222828217}, {"fleet_size": 2500, "intra_zone_median_seconds": 300, "ks_distance": 0.7397838417230753, "simulated_median_wait": 649.4249559465932}, {"fleet_size": 3000, "intra_zone_median_seconds": 45, "ks_distance": 0.2016597659985706, "simulated_median_wait": 152.93242387656983}, {"fleet_size": 3000, "intra_zone_median_seconds": 60, "ks_distance": 0.2053508296123615, "simulated_median_wait": 170.98531425838792}, {"fleet_size": 3000, "intra_zone_median_seconds": 90, "ks_distance": 0.24252045731006644, "simulated_median_wait": 218.5651059773145}, {"fleet_size": 3000, "intra_zone_median_seconds": 120, "ks_distance": 0.29217502640582294, "simulated_median_wait": 265.02122537915784}, {"fleet_size": 3000, "intra_zone_median_seconds": 150, "ks_distance": 0.3713708092325673, "simulated_median_wait": 318.09885769844914}, {"fleet_size": 3000, "intra_zone_median_seconds": 180, "ks_distance": 0.4261156805015823, "simulated_median_wait": 350.89520277334486}, {"fleet_size": 3000, "intra_zone_median_seconds": 240, "ks_distance": 0.5361200744754457, "simulated_median_wait": 421.30849905029703}, {"fleet_size": 3000, "intra_zone_median_seconds": 300, "ks_distance": 0.6295963904762205, "simulated_median_wait": 480.0574260569956}, {"fleet_size": 3500, "intra_zone_median_seconds": 45, "ks_distance": 0.2404121415152788, "simulated_median_wait": 131.64674470388218}, {"fleet_size": 3500, "intra_zone_median_seconds": 60, "ks_distance": 0.16350956053043159, "simulated_median_wait": 149.13429240409369}, {"fleet_size": 3500, "intra_zone_median_seconds": 90, "ks_distance": 0.12962901751900502, "simulated_median_wait": 185.47170851691408}, {"fleet_size": 3500, "intra_zone_median_seconds": 120, "ks_distance": 0.19167212527521804, "simulated_median_wait": 223.32055222015333}, {"fleet_size": 3500, "intra_zone_median_seconds": 150, "ks_distance": 0.2815400230392717, "simulated_median_wait": 264.9633099836674}, {"fleet_size": 3500, "intra_zone_median_seconds": 180, "ks_distance": 0.3639674725606365, "simulated_median_wait": 304.07521987578093}, {"fleet_size": 3500, "intra_zone_median_seconds": 240, "ks_distance": 0.49467559865068833, "simulated_median_wait": 377.86389969115044}, {"fleet_size": 3500, "intra_zone_median_seconds": 300, "ks_distance": 0.5985276120764034, "simulated_median_wait": 442.1499070558307}, {"fleet_size": 4000, "intra_zone_median_seconds": 45, "ks_distance": 0.28545891812900026, "simulated_median_wait": 118.81045374895984}, {"fleet_size": 4000, "intra_zone_median_seconds": 60, "ks_distance": 0.20370301848906355, "simulated_median_wait": 138.84496307450536}, {"fleet_size": 4000, "intra_zone_median_seconds": 90, "ks_distance": 0.06832095506355798, "simulated_median_wait": 172.28609807637986}, {"fleet_size": 4000, "intra_zone_median_seconds": 120, "ks_distance": 0.12746122877003807, "simulated_median_wait": 206.35267676574625}, {"fleet_size": 4000, "intra_zone_median_seconds": 150, "ks_distance": 0.22178247773333154, "simulated_median_wait": 238.80798189898178}, {"fleet_size": 4000, "intra_zone_median_seconds": 180, "ks_distance": 0.3112010550262048, "simulated_median_wait": 273.6278933119793}, {"fleet_size": 4000, "intra_zone_median_seconds": 240, "ks_distance": 0.44924590107678497, "simulated_median_wait": 343.054438330204}, {"fleet_size": 4000, "intra_zone_median_seconds": 300, "ks_distance": 0.5670573426774508, "simulated_median_wait": 412.76332306492804}, {"fleet_size": 5000, "intra_zone_median_seconds": 45, "ks_distance": 0.31379727488981657, "simulated_median_wait": 112.51509284075883}, {"fleet_size": 5000, "intra_zone_median_seconds": 60, "ks_distance": 0.2280965804917052, "simulated_median_wait": 132.37670452016073}, {"fleet_size": 5000, "intra_zone_median_seconds": 90, "ks_distance": 0.0883751026198473, "simulated_median_wait": 164.76899943844558}, {"fleet_size": 5000, "intra_zone_median_seconds": 120, "ks_distance": 0.08432354100531259, "simulated_median_wait": 195.61728305318684}, {"fleet_size": 5000, "intra_zone_median_seconds": 150, "ks_distance": 0.1881470524537947, "simulated_median_wait": 227.22562897154637}, {"fleet_size": 5000, "intra_zone_median_seconds": 180, "ks_distance": 0.27565600198904555, "simulated_median_wait": 258.1890865878595}, {"fleet_size": 5000, "intra_zone_median_seconds": 240, "ks_distance": 0.41889559463740805, "simulated_median_wait": 321.1849831719337}, {"fleet_size": 5000, "intra_zone_median_seconds": 300, "ks_distance": 0.5329534153168567, "simulated_median_wait": 387.4980335942091}, {"fleet_size": 6500, "intra_zone_median_seconds": 45, "ks_distance": 0.33985605402111657, "simulated_median_wait": 108.66741754809846}, {"fleet_size": 6500, "intra_zone_median_seconds": 60, "ks_distance": 0.24940100307684906, "simulated_median_wait": 127.53946706081115}, {"fleet_size": 6500, "intra_zone_median_seconds": 90, "ks_distance": 0.10278611582210223, "simulated_median_wait": 159.45989832490022}, {"fleet_size": 6500, "intra_zone_median_seconds": 120, "ks_distance": 0.05772501501292493, "simulated_median_wait": 190.24848140282666}, {"fleet_size": 6500, "intra_zone_median_seconds": 150, "ks_distance": 0.16621151488072733, "simulated_median_wait": 219.89808597139563}, {"fleet_size": 6500, "intra_zone_median_seconds": 180, "ks_distance": 0.2627603055986689, "simulated_median_wait": 251.2404187042739}, {"fleet_size": 6500, "intra_zone_median_seconds": 240, "ks_distance": 0.3993141037655874, "simulated_median_wait": 311.1545348610648}, {"fleet_size": 6500, "intra_zone_median_seconds": 300, "ks_distance": 0.5194230147199983, "simulated_median_wait": 375.13490352435525}, {"fleet_size": 8000, "intra_zone_median_seconds": 45, "ks_distance": 0.34774369742152084, "simulated_median_wait": 107.46817335290325}, {"fleet_size": 8000, "intra_zone_median_seconds": 60, "ks_distance": 0.2553835228999244, "simulated_median_wait": 126.6551253134271}, {"fleet_size": 8000, "intra_zone_median_seconds": 90, "ks_distance": 0.10660092748468042, "simulated_median_wait": 158.19743154592197}, {"fleet_size": 8000, "intra_zone_median_seconds": 120, "ks_distance": 0.05216562787417045, "simulated_median_wait": 189.02093863457412}, {"fleet_size": 8000, "intra_zone_median_seconds": 150, "ks_distance": 0.15812363266246687, "simulated_median_wait": 217.20428967461635}, {"fleet_size": 8000, "intra_zone_median_seconds": 180, "ks_distance": 0.25426316932292437, "simulated_median_wait": 247.7698746019687}, {"fleet_size": 8000, "intra_zone_median_seconds": 240, "ks_distance": 0.3969293526982306, "simulated_median_wait": 306.98842571584896}, {"fleet_size": 8000, "intra_zone_median_seconds": 300, "ks_distance": 0.5101336103260329, "simulated_median_wait": 368.79460754914635}, {"fleet_size": 10000, "intra_zone_median_seconds": 45, "ks_distance": 0.35039323405251893, "simulated_median_wait": 106.78607971190104}, {"fleet_size": 10000, "intra_zone_median_seconds": 60, "ks_distance": 0.257606313716681, "simulated_median_wait": 126.11096368709343}, {"fleet_size": 10000, "intra_zone_median_seconds": 90, "ks_distance": 0.11001527933653227, "simulated_median_wait": 157.43407662441405}, {"fleet_size": 10000, "intra_zone_median_seconds": 120, "ks_distance": 0.05028280301552113, "simulated_median_wait": 188.37693014058095}, {"fleet_size": 10000, "intra_zone_median_seconds": 150, "ks_distance": 0.15678611230889627, "simulated_median_wait": 216.90289329895404}, {"fleet_size": 10000, "intra_zone_median_seconds": 180, "ks_distance": 0.24948007143143408, "simulated_median_wait": 246.9376614323188}, {"fleet_size": 10000, "intra_zone_median_seconds": 240, "ks_distance": 0.3945811340503402, "simulated_median_wait": 305.54309866038517}, {"fleet_size": 10000, "intra_zone_median_seconds": 300, "ks_distance": 0.5088957685689142, "simulated_median_wait": 369.1617912698366}]}, "studies": {"shortage": {"regime": "shortage", "fleet_size": 3200, "n_bootstrap": 200, "n_replications": 5, "tuned_params": {"batched_radius_seconds": 638.0043386568241, "value_radius_seconds": 560.6620166338553, "value_weight": 0.8372789149774531, "lookahead_seconds": 384.09219157492674}, "tuning_best_scores": {"batched": 277.2592062115842, "value_aware": 264.88330194349845, "lookahead_rebalance": 189.94051007910917}, "tuning_infeasible": [], "reference_fraction_served": 0.8760646573319621, "runtime_minutes": 454.05706828832626, "nominal_ranking": ["fluid_rebalance", "lookahead_rebalance", "value_aware", "batched", "greedy"], "fleet_curve": {"fleet_sizes": [2560, 2880, 3200, 3680, 4160, 4800, 5600, 6400], "mean_wait_seconds": [543.4108403052, 377.19718677667714, 323.88448501063436, 265.55809884503293, 234.25128774038845, 216.92658475193298, 204.2877665010068, 195.83498595817704]}, "policy_names": ["greedy", "batched", "value_aware", "fluid_rebalance", "lookahead_rebalance"], "horizon_hours": 6.0, "n_draws_completed": 200, "policies": [{"policy": "greedy", "label": "Greedy nearest-vehicle", "mean_wait_seconds": 313.73345736349535, "mean_wait_ci": [301.43430710637807, 329.3775022982883], "gain_vs_reference_seconds": 0.0, "gain_vs_reference_ci": [0.0, 0.0], "gain_vs_reference_pct": 0.0, "probability_ranked_first": 0.0, "fraction_served": 0.8743912964418592, "fraction_served_ci": [0.8711097957971674, 0.878264148197692]}, {"policy": "batched", "label": "Batched matching", "mean_wait_seconds": 276.157870916716, "mean_wait_ci": [267.63334640333903, 285.2767973381988], "gain_vs_reference_seconds": 37.57558644677937, "gain_vs_reference_ci": [29.442657747498384, 45.89679122472019], "gain_vs_reference_pct": 11.957752615061326, "probability_ranked_first": 0.0, "fraction_served": 0.8890271646824175, "fraction_served_ci": [0.8862147685853404, 0.8918292540227964]}, {"policy": "value_aware", "label": "Value-aware matching", "mean_wait_seconds": 257.2337641914844, "mean_wait_ci": [251.47167970548585, 264.3284069355796], "gain_vs_reference_seconds": 56.49969317201098, "gain_vs_reference_ci": [45.73741991770726, 69.1671324212571], "gain_vs_reference_pct": 17.979472434930777, "probability_ranked_first": 0.0, "fraction_served": 0.8781363573638384, "fraction_served_ci": [0.8726685086726603, 0.8831580463324934]}, {"policy": "fluid_rebalance", "label": "Value-aware + fluid rebalancing", "mean_wait_seconds": 194.47419572721606, "mean_wait_ci": [192.3181711561259, 196.88309221328151], "gain_vs_reference_seconds": 119.25926163627932, "gain_vs_reference_ci": [106.71653290519353, 133.95097603483734], "gain_vs_reference_pct": 37.982429592866715, "probability_ranked_first": 0.0, "fraction_served": 0.9090082571929085, "fraction_served_ci": [0.9070850036185732, 0.9112702946740543]}, {"policy": "lookahead_rebalance", "label": "Value-aware + lookahead rebalancing", "mean_wait_seconds": 191.29176827699234, "mean_wait_ci": [189.4229599395143, 193.1736519154476], "gain_vs_reference_seconds": 122.441689086503, "gain_vs_reference_ci": [109.89745214253331, 137.11713294841164], "gain_vs_reference_pct": 38.99750667153286, "probability_ranked_first": 1.0, "fraction_served": 0.9102000603599109, "fraction_served_ci": [0.9082163452916033, 0.911961451088876]}], "best_policy": "lookahead_rebalance", "indifference_set": ["lookahead_rebalance"], "kendall_tau_mean": 0.8, "fraction_draws_matching_nominal": 0.0, "variance_decomposition_reference_vs_best": {"within_theta_variance": 140.41755912179303, "across_theta_variance": 49.29231076606292, "total_variance": 189.70986988785594, "input_uncertainty_ratio": 0.3510409315925267}, "vehicles_worth": {"greedy": {"vehicles_worth_mean": 0.0, "vehicles_worth_ci": [0.0, 0.0], "fraction_draws_lower_bound": 0.0, "delta_driver_hours_mean": 0.0}, "batched": {"vehicles_worth_mean": 308.46721118897824, "vehicles_worth_ci": [242.2998688565072, 377.71000804535316], "fraction_draws_lower_bound": 0.0, "delta_driver_hours_mean": 1850.8032671338694}, "value_aware": {"vehicles_worth_mean": 523.364790047519, "vehicles_worth_ci": [423.6337614107565, 621.4245342115814], "fraction_draws_lower_bound": 0.0, "delta_driver_hours_mean": 3140.1887402851144}, "fluid_rebalance": {"vehicles_worth_mean": 3108.5543018864187, "vehicles_worth_ci": [2996.483269739809, 3223.048946650622], "fraction_draws_lower_bound": 0.875, "delta_driver_hours_mean": 18651.32581131851}, "lookahead_rebalance": {"vehicles_worth_mean": 3115.6985815667385, "vehicles_worth_ci": [3015.2451042749785, 3232.970858234929], "fraction_draws_lower_bound": 1.0, "delta_driver_hours_mean": 18694.19148940043}}, "cars_priceable": true, "percent_intervals": {"batched": [9.645037539585173, 14.203278553422411], "lookahead_rebalance": [36.4471946819046, 41.85670913578684], "greedy": [0.0, 0.0], "fluid_rebalance": [35.376629323714894, 40.84630587126625], "value_aware": [15.043226072997093, 20.97131755377008]}}, "tight": {"regime": "tight", "fleet_size": 4000, "n_bootstrap": 200, "n_replications": 5, "tuned_params": {"batched_radius_seconds": 638.0043386568241, "value_radius_seconds": 638.0043386568241, "value_weight": 1.1042398249928138, "lookahead_seconds": 439.60374802320746}, "tuning_best_scores": {"batched": 228.29146025193043, "value_aware": 227.51341296131923, "lookahead_rebalance": 182.41581042064684}, "tuning_infeasible": [], "reference_fraction_served": 0.9083669540911847, "runtime_minutes": 530.0986088991165, "nominal_ranking": ["fluid_rebalance", "lookahead_rebalance", "batched", "value_aware", "greedy"], "fleet_curve": {"fleet_sizes": [3200, 3600, 4000, 4600, 5200, 6000, 7000, 8000], "mean_wait_seconds": [323.88448501063436, 267.4050311621283, 250.35641573035846, 221.43762306075868, 208.65453192361838, 198.3555486294807, 190.7278505588588, 190.21358130321198]}, "policy_names": ["greedy", "batched", "value_aware", "fluid_rebalance", "lookahead_rebalance"], "horizon_hours": 6.0, "n_draws_completed": 200, "policies": [{"policy": "greedy", "label": "Greedy nearest-vehicle", "mean_wait_seconds": 240.08947820357673, "mean_wait_ci": [232.79281041402214, 248.00509810657073], "gain_vs_reference_seconds": 0.0, "gain_vs_reference_ci": [0.0, 0.0], "gain_vs_reference_pct": 0.0, "probability_ranked_first": 0.0, "fraction_served": 0.9027779539966702, "fraction_served_ci": [0.899902463880122, 0.9054428818690577]}, {"policy": "batched", "label": "Batched matching", "mean_wait_seconds": 233.15871483363242, "mean_wait_ci": [226.5428133354773, 240.7725939999421], "gain_vs_reference_seconds": 6.930763369944311, "gain_vs_reference_ci": [2.9778165026282513, 10.82271442817752], "gain_vs_reference_pct": 2.8806000647401646, "probability_ranked_first": 0.0, "fraction_served": 0.9043462203415988, "fraction_served_ci": [0.9015319973219732, 0.9069767347479544]}, {"policy": "value_aware", "label": "Value-aware matching", "mean_wait_seconds": 233.37906201861762, "mean_wait_ci": [226.207541102672, 240.89305849558514], "gain_vs_reference_seconds": 6.710416184959063, "gain_vs_reference_ci": [2.0284028149025306, 10.843896761793625], "gain_vs_reference_pct": 2.788372097394776, "probability_ranked_first": 0.0, "fraction_served": 0.9041570772222357, "fraction_served_ci": [0.9013068287020681, 0.9065782283334192]}, {"policy": "fluid_rebalance", "label": "Value-aware + fluid rebalancing", "mean_wait_seconds": 182.29305221164185, "mean_wait_ci": [181.09797334995358, 183.46305590931826], "gain_vs_reference_seconds": 57.79642599193487, "gain_vs_reference_ci": [50.966782431505614, 65.79172246882946], "gain_vs_reference_pct": 24.051411346838968, "probability_ranked_first": 1.0, "fraction_served": 0.9191139801583368, "fraction_served_ci": [0.9178470112529921, 0.9205468320265828]}, {"policy": "lookahead_rebalance", "label": "Value-aware + lookahead rebalancing", "mean_wait_seconds": 183.64886722733345, "mean_wait_ci": [182.40813606964625, 184.8778747478595], "gain_vs_reference_seconds": 56.44061097624324, "gain_vs_reference_ci": [49.438140134673944, 64.33844553702184], "gain_vs_reference_pct": 23.48652016608981, "probability_ranked_first": 0.0, "fraction_served": 0.9183168521594505, "fraction_served_ci": [0.9169793933723966, 0.9197806155955817]}], "best_policy": "fluid_rebalance", "indifference_set": ["fluid_rebalance"], "kendall_tau_mean": 0.929, "fraction_draws_matching_nominal": 0.0, "variance_decomposition_reference_vs_best": {"within_theta_variance": 53.502975995810246, "across_theta_variance": 16.709379115080957, "total_variance": 70.2123551108912, "input_uncertainty_ratio": 0.312307470829089}, "vehicles_worth": {"greedy": {"vehicles_worth_mean": 0.0, "vehicles_worth_ci": [0.0, 0.0], "fraction_draws_lower_bound": 0.0, "delta_driver_hours_mean": 0.0}, "batched": {"vehicles_worth_mean": 143.83625861111193, "vehicles_worth_ci": [61.78300463612221, 224.54701795807657], "fraction_draws_lower_bound": 0.0, "delta_driver_hours_mean": 863.0175516666716}, "value_aware": {"vehicles_worth_mean": 139.26454939414555, "vehicles_worth_ci": [42.08480287701992, 224.98650380781046], "fraction_draws_lower_bound": 0.0, "delta_driver_hours_mean": 835.5872963648733}, "fluid_rebalance": {"vehicles_worth_mean": 3787.0225888314994, "vehicles_worth_ci": [3635.5946352878073, 3951.2154400638], "fraction_draws_lower_bound": 1.0, "delta_driver_hours_mean": 22722.135532988996}, "lookahead_rebalance": {"vehicles_worth_mean": 3787.0225888314994, "vehicles_worth_ci": [3635.5946352878073, 3951.2154400638], "fraction_draws_lower_bound": 1.0, "delta_driver_hours_mean": 22722.135532988996}}, "cars_priceable": true, "percent_intervals": {"value_aware": [0.862250003942375, 4.415618851349124], "batched": [1.2420987841732667, 4.390699247899912], "greedy": [0.0, 0.0], "fluid_rebalance": [21.86436909329776, 26.629902064522685], "lookahead_rebalance": [21.190371149832462, 25.98987412466346]}}, "mid": {"regime": "mid", "fleet_size": 6500, "n_bootstrap": 200, "n_replications": 5, "tuned_params": {"batched_radius_seconds": 657.0033238193904, "value_radius_seconds": 655.9488249380789, "value_weight": 1.3557276715114552, "lookahead_seconds": 419.6581792386311}, "tuning_best_scores": {"batched": 229.40812563238845, "value_aware": 229.41916843879505, "lookahead_rebalance": 218.9719938150242}, "tuning_infeasible": [], "reference_fraction_served": 0.9189673812725786, "runtime_minutes": 645.8522271474202, "nominal_ranking": ["lookahead_rebalance", "fluid_rebalance", "value_aware", "batched", "greedy"], "fleet_curve": {"fleet_sizes": [5200, 5850, 6500, 7475, 8450, 9750, 11375, 13000], "mean_wait_seconds": [244.51633273206926, 236.78306692046274, 231.79000649761556, 227.11044902423245, 224.44085534383225, 224.02495579591172, 221.21452065198557, 221.69992089131665]}, "policy_names": ["greedy", "batched", "value_aware", "fluid_rebalance", "lookahead_rebalance"], "horizon_hours": 6.0, "n_draws_completed": 200, "policies": [{"policy": "greedy", "label": "Greedy nearest-vehicle", "mean_wait_seconds": 230.87429999603037, "mean_wait_ci": [228.30589001459686, 233.81645837601064], "gain_vs_reference_seconds": 0.0, "gain_vs_reference_ci": [0.0, 0.0], "gain_vs_reference_pct": 0.0, "probability_ranked_first": 0.0, "fraction_served": 0.913384430715104, "fraction_served_ci": [0.9119253837514832, 0.9149511154238849]}, {"policy": "batched", "label": "Batched matching", "mean_wait_seconds": 230.5477805508114, "mean_wait_ci": [227.7383078232759, 233.23506671485418], "gain_vs_reference_seconds": 0.3265194452189496, "gain_vs_reference_ci": [-0.36805984543278264, 1.507138803261021], "gain_vs_reference_pct": 0.14113400321715064, "probability_ranked_first": 0.0, "fraction_served": 0.9129330041091993, "fraction_served_ci": [0.9106250113882479, 0.9148645096696114]}, {"policy": "value_aware", "label": "Value-aware matching", "mean_wait_seconds": 230.78621099267494, "mean_wait_ci": [228.07178839941588, 233.4334369192282], "gain_vs_reference_seconds": 0.08808900335542517, "gain_vs_reference_ci": [-0.7152228576042728, 1.5071769213251303], "gain_vs_reference_pct": 0.037769378050957744, "probability_ranked_first": 0.0, "fraction_served": 0.912864185350785, "fraction_served_ci": [0.9103179527628892, 0.9148703975301352]}, {"policy": "fluid_rebalance", "label": "Value-aware + fluid rebalancing", "mean_wait_seconds": 219.10680369351275, "mean_wait_ci": [217.80537553338306, 220.1451705657504], "gain_vs_reference_seconds": 11.767496302517625, "gain_vs_reference_ci": [9.845482258741507, 14.70184073383204], "gain_vs_reference_pct": 5.093999105524016, "probability_ranked_first": 0.615, "fraction_served": 0.9171632932091057, "fraction_served_ci": [0.9159031921757858, 0.9185784213502468]}, {"policy": "lookahead_rebalance", "label": "Value-aware + lookahead rebalancing", "mean_wait_seconds": 219.2087541861239, "mean_wait_ci": [218.03228153804562, 220.30911757245747], "gain_vs_reference_seconds": 11.66554580990646, "gain_vs_reference_ci": [9.807255972709655, 14.303550914001605], "gain_vs_reference_pct": 5.049799996092523, "probability_ranked_first": 0.385, "fraction_served": 0.9171755085579335, "fraction_served_ci": [0.9157815469699107, 0.9186893039296993]}], "best_policy": "fluid_rebalance", "indifference_set": ["fluid_rebalance", "lookahead_rebalance"], "kendall_tau_mean": 0.5479999999999999, "fraction_draws_matching_nominal": 0.0, "variance_decomposition_reference_vs_best": {"within_theta_variance": 4.955159394928863, "across_theta_variance": 1.6636883426246847, "total_variance": 6.618847737553548, "input_uncertainty_ratio": 0.33574870352855096}, "vehicles_worth": {"greedy": {"vehicles_worth_mean": 0.0, "vehicles_worth_ci": [0.0, 0.0], "fraction_draws_lower_bound": 0.0, "delta_driver_hours_mean": 0.0}, "batched": {"vehicles_worth_mean": 60.720617047302696, "vehicles_worth_ci": [-62.510752906629506, 282.97377431235486], "fraction_draws_lower_bound": 0.0, "delta_driver_hours_mean": 364.32370228381615}, "value_aware": {"vehicles_worth_mean": 15.147632349809255, "vehicles_worth_ci": [-132.99269670804372, 274.3954243023717], "fraction_draws_lower_bound": 0.0, "delta_driver_hours_mean": 90.88579409885553}, "fluid_rebalance": {"vehicles_worth_mean": 6289.338496811134, "vehicles_worth_ci": [5774.073757985632, 6763.804883059216], "fraction_draws_lower_bound": 1.0, "delta_driver_hours_mean": 37736.0309808668}, "lookahead_rebalance": {"vehicles_worth_mean": 6289.338496811134, "vehicles_worth_ci": [5774.073757985632, 6763.804883059216], "fraction_draws_lower_bound": 1.0, "delta_driver_hours_mean": 37736.0309808668}}, "cars_priceable": true, "percent_intervals": {"fluid_rebalance": [4.293948839767928, 6.284647333407864], "lookahead_rebalance": [4.27801254427416, 6.115706646598151], "batched": [-0.15917829524178695, 0.6445234357203414], "greedy": [0.0, 0.0], "value_aware": [-0.3098582761844254, 0.6447903299935882]}}, "abundant": {"regime": "abundant", "fleet_size": 10000, "n_bootstrap": 200, "n_replications": 5, "policy_names": ["greedy", "batched", "value_aware", "fluid_rebalance", "lookahead_rebalance"], "nominal_ranking": ["fluid_rebalance", "lookahead_rebalance", "greedy", "batched", "value_aware"], "tuned_params": {"batched_radius_seconds": 478.85314386578136, "value_radius_seconds": 560.6620166338553, "value_weight": 0.8372789149774531, "lookahead_seconds": 448.0446440084459}, "tuning_best_scores": {"batched": 221.4838609344844, "value_aware": 221.5417212838008, "lookahead_rebalance": 218.2167900926583}, "tuning_infeasible": [], "reference_fraction_served": 0.9210241805764312, "fleet_curve": {"fleet_sizes": [8000, 9000, 10000, 11500, 13000, 15000, 17500, 20000], "mean_wait_seconds": [227.33652456349296, 223.942426640405, 222.43142689533235, 221.83588898857883, 221.69992089131665, 219.5863426097038, 219.93142756717597, 218.1544085206916]}, "horizon_hours": 6.0, "dollars_per_trip": 20.85788756055943, "reference_trips_per_vehicle_per_day": 13.8272, "runtime_minutes": 399.0780388315519, "n_draws_completed": 100, "policies": [{"policy": "greedy", "label": "Greedy nearest-vehicle", "mean_wait_seconds": 222.3775006532999, "mean_wait_ci": [220.56045350241453, 224.0831580646829], "gain_vs_reference_seconds": 0.0, "gain_vs_reference_ci": [0.0, 0.0], "gain_vs_reference_pct": 0.0, "probability_ranked_first": 0.0, "fraction_served": 0.9156386268032877, "fraction_served_ci": [0.9144775362488055, 0.9171293681995236]}, {"policy": "batched", "label": "Batched matching", "mean_wait_seconds": 221.42467467079942, "mean_wait_ci": [220.07414895804695, 222.70550373076372], "gain_vs_reference_seconds": 0.9528259825004929, "gain_vs_reference_ci": [0.2109385178982578, 1.9862907431545418], "gain_vs_reference_pct": 0.4279762228878477, "probability_ranked_first": 0.0, "fraction_served": 0.9116977150928064, "fraction_served_ci": [0.908570840682297, 0.9141317449476242]}, {"policy": "value_aware", "label": "Value-aware matching", "mean_wait_seconds": 222.15978637508374, "mean_wait_ci": [220.40998699736784, 223.70818822279261], "gain_vs_reference_seconds": 0.21771427821620962, "gain_vs_reference_ci": [-0.46826302634205597, 0.951817856555439], "gain_vs_reference_pct": 0.09766876303949408, "probability_ranked_first": 0.0, "fraction_served": 0.9145389917698907, "fraction_served_ci": [0.9130082505750035, 0.9164754560828643]}, {"policy": "fluid_rebalance", "label": "Value-aware + fluid rebalancing", "mean_wait_seconds": 218.93367683887885, "mean_wait_ci": [217.73469287733442, 219.84853986839283], "gain_vs_reference_seconds": 3.4438238144210764, "gain_vs_reference_ci": [2.344243392400166, 4.911053497397431], "gain_vs_reference_pct": 1.5477749584232572, "probability_ranked_first": 0.43, "fraction_served": 0.9171563920728589, "fraction_served_ci": [0.9159113222869302, 0.9182793273141546]}, {"policy": "lookahead_rebalance", "label": "Value-aware + lookahead rebalancing", "mean_wait_seconds": 218.86200473398267, "mean_wait_ci": [217.69316583655603, 220.01437515598622], "gain_vs_reference_seconds": 3.5154959193172086, "gain_vs_reference_ci": [2.3231807468491463, 4.831945307655185], "gain_vs_reference_pct": 1.5799705418516563, "probability_ranked_first": 0.57, "fraction_served": 0.9171518155429866, "fraction_served_ci": [0.9159701724056618, 0.9184184054689265]}], "best_policy": "lookahead_rebalance", "indifference_set": ["fluid_rebalance", "lookahead_rebalance"], "kendall_tau_mean": 0.534, "fraction_draws_matching_nominal": 0.0, "variance_decomposition_reference_vs_best": {"within_theta_variance": 1.6572891207193345, "across_theta_variance": 0.5020279568639977, "total_variance": 2.1593170775833324, "input_uncertainty_ratio": 0.30292116842358563}, "vehicles_worth": {"greedy": {"vehicles_worth_mean": 0.0, "vehicles_worth_ci": [0.0, 0.0], "fraction_draws_lower_bound": 0.0, "delta_driver_hours_mean": 0.0}, "batched": {"vehicles_worth_mean": 1874.189221511122, "vehicles_worth_ci": [232.99997022977695, 3770.137247359065], "fraction_draws_lower_bound": 0.0, "delta_driver_hours_mean": 11245.135329066732}, "value_aware": {"vehicles_worth_mean": 343.12530214620756, "vehicles_worth_ci": [-1186.0307510131345, 2502.0387145175296], "fraction_draws_lower_bound": 0.0, "delta_driver_hours_mean": 2058.7518128772454}, "fluid_rebalance": {"vehicles_worth_mean": 7435.964808268486, "vehicles_worth_ci": [4825.394669530596, 9553.109493826694], "fraction_draws_lower_bound": 0.14, "delta_driver_hours_mean": 44615.788849610915}, "lookahead_rebalance": {"vehicles_worth_mean": 7619.475996491116, "vehicles_worth_ci": [4614.508071971359, 9894.065017236495], "fraction_draws_lower_bound": 0.14, "delta_driver_hours_mean": 45716.855978946696}}, "cars_priceable": false, "percent_intervals": {"value_aware": [-0.21200517640130312, 0.4265746169934515], "greedy": [0.0, 0.0], "fluid_rebalance": [1.057673639401508, 2.1883994881646798], "batched": [0.09464867969444263, 0.8862519311986187], "lookahead_rebalance": [1.0502858681677227, 2.1588576747850277]}}}};
@@ -1115,19 +1158,163 @@ renderDemand();
 renderComponents();
 
 const links = [...document.querySelectorAll(".topbar nav a")];
-function updateNav() {
-  const location = window.location.hash || "#dashboard";
-  const target = byId(location.slice(1));
-  const disclosure = target?.closest("details");
-  if (disclosure) disclosure.open = true;
-  const section = target?.closest("main > section")?.id ?? "dashboard";
+const navSections = links.map(link => byId(link.hash.slice(1)));
+const topbar = document.querySelector(".topbar");
+let navFrame = null;
+function markVisibleSection() {
+  navFrame = null;
+  const threshold = topbar.getBoundingClientRect().bottom + 28;
+  const atBottom = window.scrollY > 0 && window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
+  const current = (atBottom ? navSections.at(-1) : navSections.findLast(section => section.getBoundingClientRect().top <= threshold)) ?? navSections[0];
   for (const link of links) {
-    if (link.hash === `#${section}`) link.setAttribute("aria-current", "location");
+    if (link.hash === `#${current.id}`) link.setAttribute("aria-current", "location");
     else link.removeAttribute("aria-current");
   }
 }
-window.addEventListener("hashchange", updateNav);
-updateNav();
+function queueNavUpdate() {
+  if (navFrame === null) navFrame = requestAnimationFrame(markVisibleSection);
+}
+function openAnchorDetails() {
+  const target = byId(window.location.hash.slice(1));
+  const disclosure = target?.closest("details");
+  if (disclosure) disclosure.open = true;
+  queueNavUpdate();
+}
+window.addEventListener("scroll", queueNavUpdate, {passive: true});
+window.addEventListener("resize", queueNavUpdate);
+window.addEventListener("hashchange", openAnchorDetails);
+openAnchorDetails();
+
+function createDispatchSprites() {
+  const cars = new Map();
+  const people = new Map();
+
+  function sprite(width, height, paint) {
+    const canvas = document.createElement("canvas");
+    canvas.width = width * 2;
+    canvas.height = height * 2;
+    const ctx = canvas.getContext("2d");
+    ctx.scale(2, 2);
+    ctx.translate(width / 2, height / 2);
+    paint(ctx);
+    return canvas;
+  }
+
+  function rect(ctx, color, x, y, w, h, radius = 2) {
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.roundRect(x, y, w, h, radius);
+    ctx.fill();
+  }
+
+  function oval(ctx, color, x, y, wx, hy) {
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.ellipse(x, y, wx, hy, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  function carImage(color) {
+    if (!cars.has(color)) cars.set(color, sprite(46, 30, ctx => {
+      oval(ctx, "#07101bb0", 0, 3, 21, 10);
+      for (const x of [-13, 8]) {
+        for (const y of [-11, 7]) rect(ctx, "#080f1b", x, y, 8, 4);
+      }
+      rect(ctx, "#0a1322", -20, -9, 40, 18, 6);
+      rect(ctx, color, -19, -8, 37, 16, 5);
+      rect(ctx, "#273b54", -11, -6, 21, 12, 3);
+      rect(ctx, "#92bbd1", 7, -5, 4, 10, 1);
+      rect(ctx, "#657e9d", -11, -5, 3, 10, 1);
+      rect(ctx, color, -7, -4, 13, 8, 3);
+      rect(ctx, "#fff8d0", 15, -6, 3, 3, 1);
+      rect(ctx, "#fff8d0", 15, 3, 3, 3, 1);
+      rect(ctx, "#fd9f89", -19, -6, 2, 3, 1);
+      rect(ctx, "#fd9f89", -19, 3, 2, 3, 1);
+      rect(ctx, "#ffffffb8", -3, -2, 6, 4, 1);
+    }));
+    return cars.get(color);
+  }
+
+  function personImage(color, stride) {
+    const phase = Math.round(3 * stride);
+    const key = `${color}/${phase}`;
+    if (!people.has(key)) people.set(key, sprite(26, 34, ctx => {
+      oval(ctx, "#07101bb0", 0, 13, 9, 3);
+      rect(ctx, "#b4c6e1", -5, 4, 4, 9 + phase, 2);
+      rect(ctx, "#b4c6e1", 1, 4, 4, 9 - phase, 2);
+      rect(ctx, color, -9, -4, 18, 10, 4);
+      oval(ctx, "#fbd6b0", 0, -8, 5, 5);
+      oval(ctx, "#383851", -1, -11, 4.5, 2.5);
+    }));
+    return people.get(key);
+  }
+
+  function draw(ctx, image, x, y, scale, angle) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(angle);
+    const [width, height] = [image.width * scale / 2, image.height * scale / 2];
+    ctx.drawImage(image, -width / 2, -height / 2, width, height);
+    ctx.restore();
+  }
+
+  return {
+    car(ctx, x, y, color, angle = 0, scale = 1) {
+      draw(ctx, carImage(color), x, y, scale, angle);
+    },
+    passenger(ctx, x, y, color, stride = 0, scale = 1) {
+      draw(ctx, personImage(color, stride), x, y, scale, 0);
+    },
+  };
+}
+
+function makeMotionPlayer({button, slider, onFrame, duration, rate = 1, idleLabel = "Play"}) {
+  let time = 0, frame = null, previous = null;
+
+  function render() {
+    slider.value = Math.round(Number(slider.max) * time / duration);
+    onFrame(time);
+  }
+
+  function pause() {
+    if (frame !== null) cancelAnimationFrame(frame);
+    frame = null;
+    previous = null;
+    button.textContent = time >= duration ? "Replay" : idleLabel;
+  }
+
+  function seek(position) {
+    time = Math.max(0, Math.min(duration, position));
+    pause();
+    render();
+  }
+
+  function tick(now) {
+    if (previous !== null) time = Math.min(duration, time + rate * Math.min((now - previous) / 1000, 0.10));
+    previous = now;
+    render();
+    if (time < duration) frame = requestAnimationFrame(tick);
+    else pause();
+  }
+
+  button.addEventListener("click", () => {
+    if (frame !== null) {
+      pause();
+      return;
+    }
+    if (time >= duration) time = 0;
+    button.textContent = "Pause";
+    frame = requestAnimationFrame(tick);
+  });
+  slider.addEventListener("input", () => seek(duration * Number(slider.value) / Number(slider.max)));
+  return {
+    seek,
+    reset(newDuration = duration) {
+      duration = newDuration;
+      seek(0);
+    },
+  };
+}
 
 // A small deterministic teaching scenario, separate from the fitted NYC simulator.
 const demoCars = [
@@ -1149,17 +1336,45 @@ const demoDemand = [
   {at: [6, 1], weight: 0.55}, {at: [5, 2], weight: 0.30}, {at: [2, 1], weight: 0.15},
 ];
 const demoSample = [[2, 1], [2, 2], [1, 2]].map(at => ({at, count: 1}));
-const nextWaveMinute = 8;
+const repositionMinute = 2;
+const nextWaveMinute = 10;
 const blockDistance = ([x, y], [otherX, otherY]) => Math.abs(x - otherX) + Math.abs(y - otherY);
 const withinUnit = value => Math.min(1, Math.max(0, value));
 
 function roadPosition(from, to, fraction) {
   const horizontal = Math.abs(to[0] - from[0]);
+  const vertical = Math.abs(to[1] - from[1]);
   const travelled = blockDistance(from, to) * withinUnit(fraction);
+  const xDirection = Math.sign(to[0] - from[0]);
+  const yDirection = Math.sign(to[1] - from[1]);
+  const corner = Math.min(horizontal, vertical, 0.18);
+  // Round the intersection so heading and position are continuous through a turn.
+  if (corner > 0 && Math.abs(travelled - horizontal) < corner) {
+    const t = (travelled - horizontal + corner) / (2 * corner);
+    return [to[0] - xDirection * corner * (1 - t) ** 2, from[1] + yDirection * corner * t ** 2];
+  }
   return [
-    from[0] + Math.sign(to[0] - from[0]) * Math.min(horizontal, travelled),
-    from[1] + Math.sign(to[1] - from[1]) * Math.max(0, travelled - horizontal),
+    from[0] + xDirection * Math.min(horizontal, travelled),
+    from[1] + yDirection * Math.max(0, travelled - horizontal),
   ];
+}
+
+function roadPose(car, from, to, fraction, state) {
+  if (blockDistance(from, to) === 0) return {...car, at: to, state};
+  const t = withinUnit(fraction);
+  const before = roadPosition(from, to, t - 0.004);
+  const after = roadPosition(from, to, t + 0.004);
+  const angle = Math.atan2((after[1] - before[1]) * 45, (after[0] - before[0]) * 76);
+  return {...car, at: roadPosition(from, to, t), angle, state};
+}
+
+function ridePose(pair, time) {
+  const {car, request, pickup, trip, release} = pair;
+  if (time < 0) return {...car, state: "idle"};
+  if (time < pickup + 2) {
+    return roadPose(car, car.at, request.at, time / Math.max(pickup, 1), "pickup");
+  }
+  return roadPose(car, request.at, request.dest, (time - pickup - 2) / Math.max(trip, 1), time < release ? "trip" : "idle");
 }
 
 function bestDemoMatching(cars, requests, cost) {
@@ -1247,13 +1462,10 @@ function buildDispatchDemo(policy, fleetSize) {
   const carAt = (car, time) => {
     const pair = trips.get(car.id);
     const move = relocations.get(car.id);
-    if (pair) {
-      const {request, pickup, trip, release} = pair;
-      const at = roadPosition(request.at, request.dest, (time - pickup - 2) / Math.max(trip, 1));
-      return {...car, at, state: time < release ? "trip" : "idle"};
-    }
-    if (move) {
-      return {...car, at: roadPosition(car.at, move.to, time / move.duration), state: time < move.duration ? "moving" : "idle"};
+    if (pair) return ridePose(pair, time);
+    if (move && time >= repositionMinute) {
+      const elapsed = time - repositionMinute;
+      return roadPose(car, car.at, move.to, elapsed / move.duration, elapsed < move.duration ? "moving" : "idle");
     }
     return {...car, state: "idle"};
   };
@@ -1268,114 +1480,81 @@ function setupDispatchWalkthrough() {
   const map = byId("walk-map");
   const ctx = map.getContext("2d");
   if (!ctx) return;
-  const width = map.width, height = map.height;
+  const [width, height] = [map.width, map.height];
   map.width = width * 2;
   map.height = height * 2;
   ctx.scale(2, 2);
 
   const steps = [
-    {title: "Requests arrive", note: "Queue riders", ms: 1400},
-    {title: "Match pickups", note: "Assign available cars", ms: 3000},
-    {title: "Stage idle cars", note: "Move toward forecast demand", ms: 3000},
-    {title: "Next wave", note: "Match again", ms: 3000},
+    {title: "Requests arrive", note: "Riders join the queue", start: -1.5},
+    {title: "Match pickups", note: "Cars drive to their riders", start: 0},
+    {title: "Stage idle cars", note: "Move spare cars toward demand", start: repositionMinute},
+    {title: "Next wave", note: "Dispatch the available cars", start: nextWaveMinute},
   ];
-  const starts = steps.map((_, i) => steps.slice(0, i).reduce((total, step) => total + step.ms, 0));
-  const duration = starts.at(-1) + steps.at(-1).ms;
   const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
-  const colors = {street: "#3e526b", car: "#a7c2fc", request: "#ffb667", trip: "#c2b3ff", moving: "#75ddbd", grid: "#203147", text: "#c0cee1"};
+  const sprites = createDispatchSprites();
+  const colors = {idle: "#a7c2fc", pickup: "#ffb667", trip: "#c2b3ff", moving: "#75ddbd", text: "#c0cee1"};
   const point = ([column, row]) => [48 + column * 76, 43 + row * 45];
-  const playButton = byId("walk-play");
-  const slider = byId("walk-progress");
   const stepButtons = [];
-  let policy = "lookahead_rebalance", fleet = 5, time = 0, stage = -1, animation = null;
+  let policy = "lookahead_rebalance", fleet = 5, stage = -1, finalMinute;
   let demo = buildDispatchDemo(policy, fleet);
+  let upcoming = new Map();
 
   function linePath(points, color, width, dashed = false) {
     ctx.strokeStyle = color;
     ctx.lineWidth = width;
-    ctx.setLineDash(dashed ? [5, 5] : []);
+    ctx.setLineDash(dashed ? [6, 6] : []);
     ctx.lineJoin = "round";
     ctx.lineCap = "round";
     ctx.beginPath();
-    for (const [i, [x, y]] of points.entries()) {
-      if (i === 0) ctx.moveTo(x, y);
-      else ctx.lineTo(x, y);
-    }
+    ctx.moveTo(...points[0]);
+    for (const position of points.slice(1)) ctx.lineTo(...position);
     ctx.stroke();
     ctx.setLineDash([]);
   }
 
   function mapText(message, x, y, color = colors.text, size = 13, align = "left") {
     ctx.fillStyle = color;
-    ctx.font = `650 ${size}px system-ui, sans-serif`;
+    ctx.font = `700 ${size}px system-ui, sans-serif`;
     ctx.textAlign = align;
     ctx.textBaseline = "middle";
     ctx.fillText(message, x, y);
   }
 
-  function drawGrid(label) {
-    ctx.fillStyle = "#111b2b";
+  function drawGrid() {
+    ctx.fillStyle = "#1b2a3f";
     ctx.fillRect(0, 0, width, height);
-    for (let column = 0; column <= 8; column++) {
-      const [x] = point([column, 0]);
-      linePath([[x, 33], [x, 328]], column % 2 ? colors.grid : colors.street, 1);
-    }
-    for (let row = 0; row <= 6; row++) {
-      const [, y] = point([0, row]);
-      linePath([[39, y], [672, y]], row % 2 ? colors.grid : colors.street, 1);
-    }
     for (let row = 0; row < 6; row++) {
       for (let column = 0; column < 8; column++) {
         const [x, y] = point([column, row]);
-        ctx.fillStyle = (column + row) % 3 ? "#172538" : "#1a2a3d";
-        ctx.fillRect(x + 7, y + 7, 62, 31);
-        ctx.fillStyle = "#21324a";
-        ctx.fillRect(x + 13, y + 13, 14, 19);
-        ctx.fillRect(x + 33, y + 13, 29, 19);
+        ctx.fillStyle = "#101c2d";
+        ctx.fillRect(x + 10, y + 10, 56, 25);
+        ctx.fillStyle = (column + row) % 3 ? "#263953" : "#304664";
+        ctx.fillRect(x + 15, y + 14, 14, 17);
+        ctx.fillRect(x + 33, y + 14, 28, 17);
       }
+    }
+    for (let column = 0; column <= 8; column++) {
+      const [x] = point([column, 0]);
+      linePath([[x, 33], [x, 328]], "#52637a88", 1, true);
+    }
+    for (let row = 0; row <= 6; row++) {
+      const [, y] = point([0, row]);
+      linePath([[39, y], [672, y]], "#52637a88", 1, true);
     }
     mapText("WEST", 39, 20);
     mapText("UPTOWN", 459, 20);
     mapText("MIDTOWN", 674, 126, colors.text, 12, "right");
     mapText("SOUTH", 674, 343, colors.text, 12, "right");
-    mapText(label, 674, 20, colors.text, 12, "right");
   }
 
-  function route(from, to, color, dashed = false, offset = 0) {
+  function route(from, to, color, dashed = false) {
     if (blockDistance(from, to) === 0) return;
-    const [x, y] = point(from), [tx, ty] = point(to);
-    const bend = point([to[0], from[1]]);
-    // Offset coincident routes a few pixels while the moving car stays on the road.
-    linePath([[x, y], [x, y + offset], [bend[0], bend[1] + offset], [tx, ty]], color, 2.5, dashed);
+    const positions = Array.from({length: 15}, (_, i) => point(roadPosition(from, to, i / 14)));
+    linePath(positions, color, 2.5, dashed);
   }
 
-  function vehicle(car, state = "idle", offset = 0) {
-    const [x, y] = point(car.at);
-    const color = colors[state] ?? colors.car;
-    ctx.fillStyle = color;
-    ctx.strokeStyle = "#111b2b";
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.roundRect(x - 13, y - 9 + offset, 26, 18, 4);
-    ctx.fill();
-    ctx.stroke();
-    mapText(car.id, x, y + offset, "#18263b", 12, "center");
-  }
-
-  function requestMarker(request, served) {
-    const [x, y] = point(request.at);
-    ctx.fillStyle = served ? "#775034" : colors.request;
-    ctx.beginPath();
-    ctx.moveTo(x, y - 13);
-    ctx.lineTo(x + 15, y);
-    ctx.lineTo(x, y + 13);
-    ctx.lineTo(x - 15, y);
-    ctx.closePath();
-    ctx.fill();
-    mapText(request.id, x, y - 19, colors.request, 12, "center");
-  }
-
-  function forecastMarker(target) {
+  function forecast(target) {
     const [x, y] = point(target.at);
     ctx.fillStyle = "#14283a";
     ctx.strokeStyle = colors.moving;
@@ -1387,55 +1566,68 @@ function setupDispatchWalkthrough() {
     mapText(String(target.count), x, y, colors.moving, 12, "center");
   }
 
-  function drawPickups(cars, requests, assignments, progress) {
-    const matched = new Map();
-    const served = new Set();
-    assignments.forEach(({car, request}, i) => {
-      const delay = policy === "greedy" ? i * 0.09 : 0;
-      const travel = withinUnit((progress - delay) / (0.97 - delay));
-      route(car.at, request.at, colors.request, false, i % 2 ? 5 : -5);
-      matched.set(car.id, {...car, at: roadPosition(car.at, request.at, travel)});
-      if (travel >= 1) served.add(request.id);
-    });
-    for (const request of requests) requestMarker(request, served.has(request.id));
-    for (const car of cars) {
-      const moving = matched.get(car.id);
-      vehicle(moving ?? car, moving ? "idle" : car.state, moving && progress >= 0.97 ? 16 : 0);
-    }
-  }
+  function drawPhase(time) {
+    drawGrid();
+    if (time >= repositionMinute && time < nextWaveMinute) demo.targets.forEach(forecast);
 
-  function drawStaging(progress) {
-    const minute = nextWaveMinute * progress;
-    for (const pair of demo.first) route(pair.request.at, pair.request.dest, colors.trip, false, 5);
-    for (const move of demo.moves) route(move.car.at, move.to, colors.moving, true, -4);
-    for (const target of demo.targets) forecastMarker(target);
-    for (const request of demoWaves[0]) {
-      if (!demo.first.some(pair => pair.request === request)) requestMarker(request, false);
+    const planned = [
+      ...demo.first.map(pair => [pair, 0]),
+      ...demo.next.map(pair => [pair, nextWaveMinute]),
+    ];
+    for (const [pair, start] of planned) {
+      const local = time - start;
+      if (local >= 0 && local < pair.pickup) route(pair.car.at, pair.request.at, colors.pickup);
+      if (local >= pair.pickup && local < pair.release) route(pair.request.at, pair.request.dest, colors.trip);
     }
+    for (const move of demo.moves) {
+      if (time >= repositionMinute && time < repositionMinute + move.duration) {
+        route(move.car.at, move.to, colors.moving, true);
+      }
+    }
+
+    const requests = time < nextWaveMinute ? demoWaves[0] : [...demoWaves[0], ...demoWaves[1]];
+    for (const [index, request] of requests.entries()) {
+      if (index < 3 && time < steps[0].start + index * 0.5) continue;
+      const pickup = planned.find(([pair]) => pair.request === request);
+      const boardedAt = pickup ? pickup[1] + pickup[0].pickup : Infinity;
+      const boarding = withinUnit((time - boardedAt) / 0.9);
+      if (boarding === 1) continue;
+      const [x, y] = point(request.at);
+      const stride = boarding > 0 ? Math.sin(boarding * Math.PI * 5) : 0;
+      sprites.passenger(ctx, x - 16 * (1 - boarding), y - 18 * (1 - boarding), colors.pickup, stride);
+      if (boarding === 0) mapText(request.id, x - 16, y - 40, colors.pickup, 14, "center");
+    }
+
     for (const car of demo.cars) {
-      const current = demo.carAt(car, minute);
-      vehicle(current, current.state);
+      const next = upcoming.get(car.id);
+      const current = next && time >= nextWaveMinute ? ridePose(next, time - nextWaveMinute) : demo.carAt(car, time);
+      const [x, y] = point(current.at);
+      sprites.car(ctx, x, y, colors[current.state], current.angle ?? 0);
+      mapText(car.id, x + 18, y + 17, "#ecf4ff", 13, "center");
     }
   }
 
   function showStage(index) {
-    const setup = `Three requests arrive. ${fleet} cars are idle. The labels R1 through R3 show the order the requests arrived.`;
     const match = {
-      greedy: "Each request takes the closest remaining car, oldest request first.",
-      batched: "Hungarian matching considers the full batch and chooses the feasible pairing with the shortest total pickup travel.",
-      value_aware: "The batch score adds the future value of each drop-off. In this example, a car arriving in the East after 17:00 may face a temporary demand gap.",
-      fluid_rebalance: "Value-aware matching serves the current requests. The fluid policy will then use demand shares to allocate spare cars.",
-      lookahead_rebalance: "Value-aware matching serves the current requests. Lookahead will then sample where the next pickups may occur.",
+      greedy: "The oldest request gets the nearest available car. Drivers then travel to their assigned riders.",
+      batched: "Hungarian matching compares the full batch and picks the feasible assignment with the shortest total pickup travel.",
+      value_aware: "The batch score accounts for pickup travel and the predicted drop-off. Here, a temporary demand gap makes a late East drop-off less attractive.",
+      fluid_rebalance: "Value-aware matching serves the current requests. Fluid rebalancing then uses demand shares to position spare cars.",
+      lookahead_rebalance: "Value-aware matching serves the current requests. Lookahead then samples where the next pickups may occur.",
     };
     const reposition = {
-      fluid_rebalance: "The mint circles show target car counts based on expected demand. A transportation LP assigns the spare cars to those targets.",
-      lookahead_rebalance: "The mint circles show three sampled pickups in the West. A transportation LP assigns spare cars to the sampled locations.",
+      fluid_rebalance: "Mint circles show target car counts from expected demand. A transportation LP picks the lowest-cost moves.",
+      lookahead_rebalance: "Mint circles show three sampled pickups in the West. A transportation LP assigns spare cars to those locations.",
     };
-    const staging = !reposition[policy] ? "Idle cars stay in their current blocks as assigned cars complete their trips."
-      : demo.idle.length ? reposition[policy] : "Every available car is assigned to a rider. Rebalancing needs idle cars.";
+    const staging = !reposition[policy] ? "Idle cars stay in their current blocks as assigned cars complete trips."
+      : demo.idle.length ? reposition[policy] : "All available cars are assigned to riders. Rebalancing needs spare cars.";
     const available = demo.ready.filter(car => car.state === "idle").length;
-    const next = `Three new requests join the queue. ${available} of ${fleet} cars are ready to take a request. Trips and moves in progress keep other cars busy.`;
-    const passages = [setup, match[policy], staging, next];
+    const passages = [
+      `Three requests arrive in order. ${fleet} cars are idle when the first wave begins.`,
+      match[policy],
+      staging,
+      `Three new requests join the queue. ${available} of ${fleet} cars are free to pick up a rider. Other cars are still on trips or repositioning.`,
+    ];
     setText("walk-policy", policyName(policy));
     setText("walk-stage", steps[index].title);
     setText("walk-detail", passages[index]);
@@ -1444,54 +1636,35 @@ function setupDispatchWalkthrough() {
     setText("walk-next", index < 3 ? "—" : `${demo.next.length} / ${demo.waiting.length}`);
     const pickups = index === 3 ? demo.next : demo.first;
     setText("walk-travel", index === 0 ? "—" : `${pickups.reduce((sum, pair) => sum + pair.pickup, 0)} min`);
-    map.setAttribute("aria-label", `${steps[index].title} on the example street grid. ${passages[index]}`);
+    map.setAttribute("aria-label", `${steps[index].title}. ${passages[index]}`);
     stepButtons.forEach((button, i) => button.setAttribute("aria-pressed", String(i === index)));
   }
 
-  function render() {
-    const index = starts.findLastIndex(start => time >= start);
-    const progress = withinUnit((time - starts[index]) / steps[index].ms);
+  function render(elapsed) {
+    const time = steps[0].start + elapsed;
+    const index = steps.findLastIndex(step => time >= step.start);
     if (index !== stage) {
       stage = index;
       showStage(stage);
     }
+    const next = steps[stage + 1]?.start ?? finalMinute;
+    const progress = withinUnit((time - steps[stage].start) / (next - steps[stage].start));
     stepButtons[stage].style.setProperty("--phase-progress", `${progress * 100}%`);
-    slider.value = Math.round(1000 * time / duration);
-    slider.setAttribute("aria-valuetext", steps[stage].title);
-    const motion = reducedMotion.matches ? 1 : progress;
-    drawGrid(index === 3 ? "17:02 · NEXT ROUND" : "16:54 · FIRST ROUND");
-    if (index === 0) drawPickups(demo.cars, demoWaves[0], [], 0);
-    if (index === 1) drawPickups(demo.cars, demoWaves[0], demo.first, motion);
-    if (index === 2) drawStaging(motion);
-    if (index === 3) drawPickups(demo.ready, demo.waiting, demo.next, motion);
+    byId("walk-progress").setAttribute("aria-valuetext", steps[stage].title);
+    const timeOfDay = 60 * (16 * 60 + 54) + Math.floor(time * 60);
+    const clock = [Math.floor(timeOfDay / 3600), Math.floor(timeOfDay / 60) % 60, timeOfDay % 60];
+    setText("walk-clock", clock.map(part => String(part).padStart(2, "0")).join(":"));
+    drawPhase(reducedMotion.matches ? Math.floor(time * 2) / 2 : time);
   }
 
-  function pause() {
-    if (animation !== null) cancelAnimationFrame(animation);
-    animation = null;
-    setText("walk-play", time >= duration ? "Replay" : "Play");
-  }
-
-  function play() {
-    if (time >= duration) time = 0;
-    const origin = performance.now() - time;
-    setText("walk-play", "Pause");
-    function tick(now) {
-      time = Math.min(duration, Math.max(0, now - origin));
-      render();
-      if (time < duration) animation = requestAnimationFrame(tick);
-      else pause();
-    }
-    animation = requestAnimationFrame(tick);
-  }
+  const player = makeMotionPlayer({button: byId("walk-play"), slider: byId("walk-progress"), onFrame: render, duration: 24, rate: 1.1});
 
   function chooseScene() {
-    pause();
     demo = buildDispatchDemo(policy, fleet);
-    time = 0;
+    upcoming = new Map(demo.next.map(pair => [pair.car.id, pair]));
+    finalMinute = nextWaveMinute + Math.max(4, ...demo.next.map(pair => pair.release)) + 0.5;
     stage = -1;
-    setText("walk-play", "Play");
-    render();
+    player.reset(finalMinute - steps[0].start);
   }
 
   function setupOptions(id, options, selected, select) {
@@ -1511,29 +1684,229 @@ function setupDispatchWalkthrough() {
 
   setupOptions("walk-policies", Object.keys(policies).map(id => [id, policyName(id)]), policy, value => { policy = value; });
   setupOptions("walk-fleets", [2, 5, 8].map(size => [size, `${size} cars`]), fleet, value => { fleet = value; });
-  steps.forEach((step, i) => {
+  for (const step of steps) {
     const button = html("button", {type: "button"});
     button.append(html("strong", {textContent: step.title}), html("small", {textContent: step.note}));
-    button.addEventListener("click", () => {
-      pause();
-      time = starts[i];
-      render();
-      setText("walk-play", "Play");
-    });
+    button.addEventListener("click", () => player.seek(step.start - steps[0].start));
     stepButtons.push(button);
     byId("walk-steps").append(button);
-  });
-  slider.addEventListener("input", () => {
-    time = duration * Number(slider.value) / 1000;
-    pause();
-    render();
-  });
-  playButton.addEventListener("click", () => animation === null ? play() : pause());
+  }
   byId("walk-restart").addEventListener("click", chooseScene);
-  render();
+  chooseScene();
 }
 
 if (typeof document !== "undefined") setupDispatchWalkthrough();
+
+function setupProblemExplainer() {
+  const canvas = byId("problem-scene");
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+  const [width, height] = [canvas.width, canvas.height];
+  canvas.width = width * 2;
+  canvas.height = height * 2;
+  ctx.scale(2, 2);
+
+  const sprites = createDispatchSprites();
+  const motionPreference = matchMedia("(prefers-reduced-motion: reduce)");
+  const ink = "#ecf3ff", muted = "#aabfdc", amber = "#ffb667", mint = "#7fe1c1", blue = "#a7c2fc";
+  const {trips, zones} = DATA.eda.summary;
+  const median = DATA.validation.quantiles.find(row => row.quantile === 0.5);
+  const shortage = DATA.studies.shortage;
+  const baseline = shortage?.policies?.find(row => row.policy === "greedy");
+  const lookahead = shortage?.policies?.find(row => row.policy === "lookahead_rebalance");
+  const chapters = [
+    {
+      label: "The mismatch", title: "Why riders wait", duration: 5,
+      detail: "Requests can surge in one part of Manhattan while idle cars are scattered elsewhere. The time it takes a driver to cross town becomes part of the rider’s wait.",
+      draw: drawMismatch,
+    },
+    {
+      label: "The decision", title: "Match now. Move ahead.", duration: 6,
+      detail: "Dispatch matches cars to riders who are already waiting. Rebalancing moves spare cars toward forecast demand before the next request arrives.",
+      draw: drawDecision,
+    },
+    {
+      label: "The study", title: "A model built from real trips", duration: 6,
+      detail: `The simulator learned from Manhattan Uber trips recorded by NYC TLC. On held-out days, median wait was ${seconds(median?.held_out_wait)} observed and ${seconds(median?.simulated_wait, 1)} simulated. Five policies were compared across resampled demand.`,
+      draw: drawStudy,
+    },
+    {
+      label: "The result", title: "Scarce drivers make positioning matter", duration: 6,
+      detail: shortage && baseline && lookahead
+        ? `In the simulated shortage with ${fmt(shortage.fleet_size)} cars, lookahead cut average wait from ${seconds(baseline.mean_wait_seconds)} to ${seconds(lookahead.mean_wait_seconds)}. Gains were smaller with larger fleets.`
+        : "The benchmark compares wait, rider service and fleet requirements across dispatch policies at the same fleet size.",
+      draw: drawResult,
+    },
+  ];
+  const starts = chapters.map((_, i) => chapters.slice(0, i).reduce((sum, chapter) => sum + chapter.duration, 0));
+  const duration = starts.at(-1) + chapters.at(-1).duration;
+  const buttons = [];
+  let active = -1;
+
+  function ease(t) {
+    return 1 - (1 - withinUnit(t)) ** 3;
+  }
+
+  function title(message, x, y, size = 30, color = ink, alignment = "left") {
+    ctx.font = `750 ${size}px system-ui, sans-serif`;
+    ctx.fillStyle = color;
+    ctx.textBaseline = "middle";
+    ctx.textAlign = alignment;
+    ctx.fillText(message, x, y);
+  }
+
+  function panel(x, y, w, h, fill) {
+    ctx.fillStyle = fill;
+    ctx.beginPath();
+    ctx.roundRect(x, y, w, h, 12);
+    ctx.fill();
+  }
+
+  function line(points, color, dashed = false, thickness = 2) {
+    ctx.strokeStyle = color;
+    ctx.lineWidth = thickness;
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    ctx.setLineDash(dashed ? [7, 6] : []);
+    ctx.beginPath();
+    ctx.moveTo(...points[0]);
+    for (const point of points.slice(1)) ctx.lineTo(...point);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
+  function ring(x, y, radius, color, opacity) {
+    ctx.save();
+    ctx.globalAlpha *= opacity;
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(x, y, radius, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawMismatch(p) {
+    title("Demand shifts across town", 25, 31);
+    panel(25, 62, 610, 196, "#14233a");
+    for (let x = 54; x < 626; x += 60) line([[x, 78], [x, 239]], "#273c56");
+    for (let y = 94; y < 245; y += 40) line([[42, y], [616, y]], "#273c56");
+    line([[125, 134], [295, 134], [295, 174], [500, 174]], "#7389a7", true);
+    for (const [i, x] of [105, 160, 215].entries()) {
+      sprites.car(ctx, x + 13 * ease(p * 2), i % 2 ? 189 : 134, blue, 0, 1.22);
+    }
+    for (const [i, x] of [454, 495, 545, 585].entries()) {
+      const reveal = ease((p - i * 0.12) * 5);
+      if (reveal === 0) continue;
+      ring(x, 162, 11 + 15 * ((p * 2 + i / 4) % 1), amber, reveal * 0.55);
+      sprites.passenger(ctx, x, 166, amber, 0, reveal * 1.15);
+    }
+    title("IDLE CARS", 37, 282, 15, muted);
+    title("RIDE REQUESTS", 624, 282, 15, amber, "right");
+  }
+
+  function drawDecision(p) {
+    title("The same streets. Two decisions.", 25, 31);
+    const cases = [
+      {x: 25, label: "REACT AFTER A REQUEST", when: 0.45, color: amber},
+      {x: 335, label: "MOVE TOWARD FORECAST DEMAND", when: 0.10, color: mint},
+    ];
+    for (const comparison of cases) {
+      const {x, label, when, color} = comparison;
+      panel(x, 63, 300, 210, "#17263d");
+      title(label, x + 15, 86, 13, color);
+      line([[x + 24, 177], [x + 275, 177]], "#2b4564", false, 35);
+      line([[x + 24, 177], [x + 275, 177]], "#8196b1", true);
+      const travel = ease((p - when) * 2);
+      if (when < 0.2 && p < 0.45) ring(x + 246, 153, 18, mint, 0.9);
+      if (p >= 0.45) sprites.passenger(ctx, x + 246, 148, amber);
+      sprites.car(ctx, x + 55 + 182 * travel, 177, color, 0, 1.25);
+      title(when > 0.2 ? "Assign when the request arrives" : "Staging starts before the request", x + 15, 248, 13, muted);
+    }
+  }
+
+  function drawStudy(p) {
+    title("From trip records to a simulator", 25, 31);
+    const stats = [
+      [25, "NYC TLC TRIPS", Number.isFinite(trips) ? fmt(Math.round(trips * ease(p * 2))) : "NYC TLC", amber],
+      [336, "MANHATTAN TAXI ZONES", Number.isFinite(zones) ? fmt(Math.round(zones * ease((p - 0.13) * 2))) : "NYC", mint],
+    ];
+    for (const [x, label, value, color] of stats) {
+      panel(x, 66, 300, 98, "#192b44");
+      title(label, x + 14, 89, 13, muted);
+      title(value, x + 14, 130, 37, color);
+    }
+    panel(25, 180, 611, 101, "#192b44");
+    title("HELD-OUT MEDIAN WAIT", 39, 203, 13, muted);
+    if (median) {
+      title(`${seconds(median.held_out_wait)} observed`, 39, 242, 24);
+      title(`${seconds(median.simulated_wait, 1)} simulated`, 622, 242, 24, mint, "right");
+    }
+  }
+
+  function drawResult(p) {
+    title("Average rider wait at the same fleet size", 25, 31, 27);
+    if (!shortage || !baseline || !lookahead) {
+      title("Compare the policies in the Dashboard.", 25, 120, 22, muted);
+      return;
+    }
+    title(`SIMULATED SHORTAGE  /  ${fmt(shortage.fleet_size)} CARS`, 25, 66, 13, muted);
+    for (const [i, [label, wait, color]] of [
+      ["Greedy", baseline.mean_wait_seconds, blue],
+      ["Lookahead", lookahead.mean_wait_seconds, mint],
+    ].entries()) {
+      const y = 102 + i * 68;
+      const share = ease((p - i * 0.11) * 2);
+      title(label, 25, y, 16);
+      panel(25, y + 13, Math.max(1, share * 507 * wait / baseline.mean_wait_seconds), 24, color);
+      title(seconds(wait), 622, y + 26, 22, color, "right");
+    }
+    panel(25, 248, 610, 43, "#1c3446");
+    title(`${pct(lookahead.gain_vs_reference_pct)} shorter waits in this scenario`, 40, 270, 18, mint);
+  }
+
+  function render(time) {
+    const index = starts.findLastIndex(start => start <= time);
+    const chapter = chapters[index];
+    const p = withinUnit((time - starts[index]) / chapter.duration);
+    const visual = motionPreference.matches ? 1 : p;
+    if (active !== index) {
+      active = index;
+      setText("problem-chapter", chapter.title);
+      setText("problem-detail", chapter.detail);
+      canvas.setAttribute("aria-label", `${chapter.title}. ${chapter.detail}`);
+      buttons.forEach((button, i) => button.setAttribute("aria-pressed", String(i === index)));
+      if (!motionPreference.matches) {
+        byId("problem-chapter").animate([
+          {opacity: 0.65, transform: "translateY(4px)"},
+          {opacity: 1, transform: "translateY(0)"},
+        ], {duration: 260, easing: "ease-out"});
+      }
+    }
+    buttons[index].style.setProperty("--chapter-progress", `${p * 100}%`);
+    byId("problem-progress").setAttribute("aria-valuetext", chapter.label);
+    setText("problem-time", `0:${String(Math.floor(time)).padStart(2, "0")}`);
+    ctx.fillStyle = "#101a2c";
+    ctx.fillRect(0, 0, width, height);
+    ctx.save();
+    ctx.globalAlpha = 0.72 + 0.28 * ease(visual * 7);
+    ctx.translate(10 * (1 - ease(visual * 7)), 0);
+    chapter.draw(visual);
+    ctx.restore();
+  }
+
+  const player = makeMotionPlayer({button: byId("problem-play"), slider: byId("problem-progress"), onFrame: render, duration, idleLabel: "Play explainer"});
+  chapters.forEach(({label}, i) => {
+    const button = html("button", {type: "button", textContent: label});
+    button.addEventListener("click", () => player.seek(starts[i] + 0.72 * chapters[i].duration));
+    buttons.push(button);
+    byId("problem-chapters").append(button);
+  });
+  // Show the complete opening illustration before the viewer starts playback.
+  player.seek(1.8);
+}
+
+setupProblemExplainer();
 
 </script>
 </body>
