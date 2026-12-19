@@ -28,14 +28,18 @@ model propagated into the answer.
   tied.
 - **Single-run point estimates pick the wrong winner** in two of the four
   regimes, which is why every comparison here is a paired bootstrap interval.
-- **Priced in cars:** with a driver shortage, greedy dispatch would need at
-  least 3,100 more cars (about double the fleet) to match either rebalancing
-  policy.
+- **Priced in cars:** in the 3,200-car shortage scenario, lookahead averages
+  191s. Greedy's nominal curve still averages 196s at 6,400 cars, its largest
+  tested fleet. The paired analysis puts the average extra fleet needed by
+  greedy at a lower bound of about 3,100 cars.
 
-**Full results dashboard:** [PDF](docs/dashboard.pdf), or the interactive
-[`docs/dashboard.html`](docs/dashboard.html) (download and open in a browser;
-it is one self-contained file). **Detailed documentation:**
-[TECHNICAL_DOCUMENTATION.md](TECHNICAL_DOCUMENTATION.md).
+**[Interactive dashboard](docs/dashboard.html)** (download and open in a
+browser) and [one-page decision brief](docs/dashboard.pdf). The dashboard
+compares rider wait, service and fleet requirements across scenarios. Expand
+the supporting sections for detailed results, CSV export and validation. It
+runs offline from a single HTML file and includes an interactive street-grid
+walkthrough of all five policies. See the
+[technical documentation](TECHNICAL_DOCUMENTATION.md) for the full study.
 
 | Supply (cars) | Greedy wait | Best policy | Wait cut vs greedy | Riders served (best vs greedy) |
 |---|---|---|---|---|
@@ -63,15 +67,18 @@ flowchart LR
   (Hungarian); value-aware matching with a backward-induction value function
   over zones; fluid rebalancing (a transportation LP toward demand share); and
   Monte Carlo lookahead rebalancing.
-- **Uncertainty:** each bootstrap draw resamples the trips and refits every
-  input model; all policies then run on identical request streams (common
-  random numbers), so differences are paired. A policy is called better only
-  when its interval excludes zero; otherwise the tied set is reported.
+- **Uncertainty** comes from resampling the calibration trips and refitting
+  the simulator's arrivals, destinations, travel times and boarding delays.
+  Fleet assumptions, tuning and policy forecast models stay fixed within
+  each supply scenario. Policies share request streams within each replication
+  so differences are paired. The study reports which policies are statistically
+  tied for first.
 - **Scale:** exact zone-level reductions (interchangeable vehicles, candidate
   pruning, a totally unimodular transportation LP) cut a simulated NYC hour
-  from 7.4s to 0.9s with bit-identical decisions; the ~5,000 six-hour
-  simulations per regime ran as parallel Kaggle jobs, shardable by draw range
-  and checkpointed.
+  from 7.4s to 0.9s with bit-identical decisions. The four NYC regimes contain
+  17,500 saved six-hour bootstrap simulations (700 regime-level draws × 5
+  replications × 5 policies), run as parallel Kaggle jobs with shardable draw
+  ranges and checkpoints.
 
 ## Data exploration
 
@@ -86,7 +93,7 @@ Requires Python 3.12+ and [uv](https://docs.astral.sh/uv/).
 
 ```bash
 uv sync
-uv run pytest -q                    # 265 tests, synthetic data only, ~50s
+uv run pytest -q                    # tests use synthetic data
 uv run dispatch-eval validate       # calibrate + held-out validation (~15 min)
 uv run dispatch-eval eda            # exploratory tables of the real data
 uv run dispatch-eval study --regime tight --workers 8   # one supply regime (hours)
@@ -118,7 +125,7 @@ src/dispatch_eval/
 configs/nyc.yaml the whole NYC study's settings
 kaggle/          remote execution scripts
 analysis/        earlier synthetic-data experiments (see the technical report)
-tests/           265 tests
+tests/           simulator, policy, study and report tests
 ```
 
 [TECHNICAL_DOCUMENTATION.md](TECHNICAL_DOCUMENTATION.md) has the architecture and its

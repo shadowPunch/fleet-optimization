@@ -4,8 +4,9 @@ import json
 from datetime import time
 
 import polars as pl
+import pytest
 
-from dispatch_eval.studies.dashboard import build_dashboard
+from dispatch_eval.studies.dashboard import _percent_intervals, build_dashboard
 
 
 def test_dashboard_embeds_results_as_json(tmp_path):
@@ -29,4 +30,19 @@ def test_dashboard_embeds_results_as_json(tmp_path):
     assert data["validation"]["wait_ks_distance"] == 0.03
     assert data["eda"]["demand"][0]["slot"] == "12:00"
     assert list(data["studies"]) == ["tight"]
+    assert data["studies"]["tight"]["note"] == "</script>"
     assert "</script>\"" not in payload  # embedded strings can't close the script tag
+
+
+def test_percent_intervals_pair_draws_after_averaging_replications(tmp_path):
+    path = tmp_path / "cells.parquet"
+    pl.DataFrame({
+        "bootstrap_draw": [0, 0, 1, 1] * 2,
+        "policy": ["greedy"] * 4 + ["lookahead_rebalance"] * 4,
+        "mean_wait_seconds": [60, 140, 180, 220, 80, 100, 80, 120],
+    }).write_parquet(path)
+
+    intervals = _percent_intervals(path)
+
+    assert intervals["greedy"] == [0, 0]
+    assert intervals["lookahead_rebalance"] == pytest.approx([11, 49])

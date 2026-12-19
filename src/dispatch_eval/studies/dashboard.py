@@ -1,17 +1,13 @@
-"""Build the self-contained HTML dashboard from saved results.
-
-The page (`dashboard_template.html`) is static HTML + inline SVG charts; this
-module only gathers the numbers from `results/` and embeds them as JSON, so
-the dashboard shows exactly what the result files contain.
-"""
+"""Build the self-contained HTML dashboard from saved NYC study results."""
 
 from __future__ import annotations
 
 import json
+import math
 import shutil
 import subprocess
 import tempfile
-from datetime import date
+from base64 import b64encode
 from pathlib import Path
 
 import polars as pl
@@ -41,6 +37,40 @@ def _eda(eda_dir: Path) -> dict:
     }
 
 
+def _percent_intervals(path: Path) -> dict[str, list[float]]:
+    """Quantiles of per-draw percent gains, after averaging replications."""
+    if not path.is_file():
+        return {}
+    means = (
+        pl.scan_parquet(path)
+        .group_by("policy", "bootstrap_draw")
+        .agg(pl.col("mean_wait_seconds").mean().alias("wait"))
+        .collect()
+    )
+    greedy = means.filter((pl.col("policy") == "greedy") & (pl.col("wait") > 0)).select(
+        "bootstrap_draw", pl.col("wait").alias("reference_wait")
+    )
+    gains = (
+        means.join(greedy, on="bootstrap_draw")
+        .with_columns((100 * (1 - pl.col("wait") / pl.col("reference_wait"))).alias("gain"))
+        .group_by("policy")
+        .agg(
+            pl.col("gain").quantile(0.025, interpolation="linear").alias("low"),
+            pl.col("gain").quantile(0.975, interpolation="linear").alias("high"),
+        )
+    )
+    return {policy: [low, high] for policy, low, high in gains.iter_rows()}
+
+
+def _json_safe(value):
+    """Represent unavailable numeric metrics as null in the embedded JSON."""
+    if isinstance(value, dict):
+        return {key: _json_safe(item) for key, item in value.items()}
+    if isinstance(value, list):
+        return [_json_safe(item) for item in value]
+    return None if isinstance(value, float) and not math.isfinite(value) else value
+
+
 def dashboard_payload(results_dir: Path) -> dict:
     validation = json.loads((results_dir / "nyc_validation.json").read_text())
     studies = {
@@ -48,22 +78,19 @@ def dashboard_payload(results_dir: Path) -> dict:
         for regime in REGIME_ORDER
         if (path := results_dir / f"nyc_study_{regime}.json").exists()
     }
-    for study in studies.values():
+    for regime, study in studies.items():
         study["cars_priceable"] = (
             "fleet_curve" in study and greedy_curve_response(study) >= MIN_CURVE_RESPONSE
         )
+        study["percent_intervals"] = _percent_intervals(
+            results_dir / f"nyc_study_{regime}.parquet"
+        )
     return {
-        "generated": date.today().isoformat(),
         "labels": POLICY_LABELS,
         "policy_order": list(POLICY_LABELS),
         "regime_order": REGIME_ORDER,
         "eda": _eda(results_dir / "eda"),
-        "validation": {
-            "wait_ks_distance": validation["wait_ks_distance"],
-            "hour_of_day_cosine": validation["hour_of_day_cosine"],
-            "quantiles": validation["quantiles"],
-            "grid": validation["calibration_grid"],
-        },
+        "validation": {**validation, "grid": validation["calibration_grid"]},
         "studies": studies,
     }
 
@@ -72,9 +99,22 @@ def build_dashboard(results_dir: Path, output: Path) -> Path:
     template = TEMPLATE.read_text()
     if PLACEHOLDER not in template:
         raise ValueError(f"{TEMPLATE} has no {PLACEHOLDER} placeholder")
-    payload = json.dumps(dashboard_payload(results_dir), default=float).replace("</", "<\\/")
+    payload = json.dumps(_json_safe(dashboard_payload(results_dir)), allow_nan=False)
+    payload = payload.replace("<", "\\u003c")
+    hero = TEMPLATE.with_name("dashboard_manhattan.jpg")
+    hero_style = ""
+    if hero.is_file():
+        encoded = b64encode(hero.read_bytes()).decode("ascii")
+        hero_style = f"--hero-image: url(data:image/jpeg;base64,{encoded})"
+    page = (
+        template.replace("/*__STYLES__*/", TEMPLATE.with_name("dashboard.css").read_text())
+        .replace("/*__SCRIPT__*/", TEMPLATE.with_name("dashboard.js").read_text())
+        .replace("/*__WALKTHROUGH__*/", TEMPLATE.with_name("dashboard_walkthrough.js").read_text())
+        .replace("/*__HERO_STYLE__*/", hero_style)
+        .replace(PLACEHOLDER, payload)
+    )
     output.parent.mkdir(parents=True, exist_ok=True)
-    output.write_text(template.replace(PLACEHOLDER, payload))
+    output.write_text(page)
     return output
 
 
@@ -82,23 +122,16 @@ CHROME_NAMES = ("google-chrome", "chromium", "chromium-browser", "chrome")
 
 
 def export_pdf(dashboard_html: Path, pdf: Path) -> Path:
-    """Print the dashboard to an A4 PDF (light theme) with headless Chrome.
-
-    The page is authored as a body fragment for the artifact host, so it is
-    wrapped in a full document pinned to the light theme before printing.
-    """
+    """Print the dashboard's default view to an A4 PDF with headless Chrome."""
     chrome = next((path for name in CHROME_NAMES if (path := shutil.which(name))), None)
     if chrome is None:
         raise RuntimeError(f"PDF export needs one of {CHROME_NAMES} on PATH")
     with tempfile.TemporaryDirectory() as tmp:
         page = Path(tmp) / "dashboard.html"
-        page.write_text(
-            '<!doctype html><html data-theme="light"><head><meta charset="utf-8">'
-            '<meta name="viewport" content="width=device-width,initial-scale=1"></head>'
-            f'<body style="margin:0">{dashboard_html.read_text()}</body></html>'
-        )
+        page.write_bytes(dashboard_html.read_bytes())
         subprocess.run(
             [chrome, "--headless=new", "--disable-gpu", "--no-sandbox",
+             "--disable-background-networking", f"--user-data-dir={Path(tmp) / 'chrome'}",
              "--virtual-time-budget=10000", "--no-pdf-header-footer",
              f"--print-to-pdf={pdf.resolve()}", page.as_uri()],
             check=True, capture_output=True,
